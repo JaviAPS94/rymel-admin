@@ -6,6 +6,7 @@ import {
   IconFileSpreadsheet,
   IconGhost2,
   IconHome,
+  IconHierarchy2,
   IconMathFunction,
   IconPuzzle,
   IconSitemap,
@@ -46,6 +47,7 @@ export const SECTIONS: SectionConfig[] = [
       { href: "/bom", label: "Listados de materiales", description: "Cada uno con su árbol de semielaborados", icon: IconSitemap },
       { href: "/semi-finished", label: "Semielaborados", description: "Catálogo de nodos de los listados de materiales", icon: IconPuzzle, adminOnly: true },
       { href: "/phantom-items", label: "Fantasmas", description: "Ítems fantasma por proceso y sus componentes", icon: IconGhost2 },
+      { href: "/types", label: "Tipos y subtipos", description: "Tipos de producto, sus subtipos y sus códigos", icon: IconHierarchy2, adminOnly: true },
     ],
   },
   {
