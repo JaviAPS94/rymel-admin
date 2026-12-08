@@ -15,6 +15,8 @@ import { TemplateEditorPage } from "@pages/TemplateEditorPage";
 import { PhantomItemListPage } from "@pages/PhantomItemListPage";
 import { PhantomItemEditorPage } from "@pages/PhantomItemEditorPage";
 import { SemiFinishedListPage } from "@pages/SemiFinishedListPage";
+import { TypeListPage } from "@pages/TypeListPage";
+import { TypeDetailPage } from "@pages/TypeDetailPage";
 import { ProtectedRoute } from "@components/ProtectedRoute";
 import { useAuthStore } from "@store/authStore";
 import { Role } from "@/types/user.types";
@@ -92,6 +94,18 @@ const App = () => {
         <Route path="/semi-finished">
           <ProtectedRoute roles={[Role.ADMIN]}>
             <SemiFinishedListPage />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/types">
+          <ProtectedRoute roles={[Role.ADMIN]}>
+            <TypeListPage />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/types/:id">
+          <ProtectedRoute roles={[Role.ADMIN]}>
+            <TypeDetailPage />
           </ProtectedRoute>
         </Route>
 

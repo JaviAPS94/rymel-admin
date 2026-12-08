@@ -20,7 +20,7 @@ describe("secciones de la barra", () => {
   it("un ADMIN ve todos los catálogos y toda la administración", () => {
     expect(labels("/dashboard", true)).toEqual({
       Dashboard: [],
-      Catálogos: ["Listados de materiales", "Semielaborados", "Fantasmas"],
+      Catálogos: ["Listados de materiales", "Semielaborados", "Fantasmas", "Tipos y subtipos"],
       Administración: ["Usuarios", "Reglas de código", "Fórmulas", "Plantillas", "Diseños"],
     });
   });

@@ -1,0 +1,275 @@
+/**
+ * Detalle de un tipo: sus subtipos con búsqueda y paginación, código sugerido,
+ * bloqueo por uso, borrar y restaurar.
+ */
+
+/** @vitest-environment jsdom */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Route, Router } from "wouter";
+import { memoryLocation } from "wouter/memory-location";
+import { conflict, loadDefaults, sub } from "./typeSubtype.fixtures";
+
+const mocks = vi.hoisted(() => ({
+  getTypes: vi.fn(),
+  getSubTypes: vi.fn(),
+  getFields: vi.fn(),
+  getDesignTypes: vi.fn(),
+  createType: vi.fn(),
+  updateType: vi.fn(),
+  removeType: vi.fn(),
+  restoreType: vi.fn(),
+  createSubType: vi.fn(),
+  updateSubType: vi.fn(),
+  removeSubType: vi.fn(),
+  restoreSubType: vi.fn(),
+}));
+
+vi.mock("@services/typeSubtypeService", () => ({ typeSubtypeService: mocks }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("@components/Layout", () => ({
+  Layout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+
+import { TypeDetailPage } from "./TypeDetailPage";
+
+const renderPage = (path = "/types/1002") => {
+  const location = memoryLocation({ path });
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <Router hook={location.hook}>
+        <Route path="/types/:id">
+          <TypeDetailPage />
+        </Route>
+      </Router>
+    </QueryClientProvider>,
+  );
+};
+
+const table = () =>
+  within(screen.getByRole("region", { name: "Subtipos de Transformador" })).getByRole("table");
+const codes = () =>
+  within(table())
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => within(row).queryAllByRole("cell")[0]?.textContent);
+
+const codeInput = (dialog: HTMLElement) =>
+  within(dialog).getByLabelText(/^Código/) as HTMLInputElement;
+const nameInput = (dialog: HTMLElement) =>
+  within(dialog).getByLabelText(/^Nombre/) as HTMLInputElement;
+const comboValue = (dialog: HTMLElement, name: string) =>
+  (within(dialog).getByRole("combobox", { name }) as HTMLInputElement).value;
+
+const loaded = () => screen.findByText("Convencional");
+
+const openNewSubtype = async () => {
+  renderPage();
+  await loaded();
+  fireEvent.click(screen.getByRole("button", { name: "Nuevo subtipo" }));
+  return screen.getByRole("dialog");
+};
+
+beforeEach(() => loadDefaults(mocks));
+
+describe("TypeDetailPage: subtipos del tipo", () => {
+  it("muestra el tipo y solo sus subtipos activos, con su uso", async () => {
+    renderPage();
+    await loaded();
+
+    expect(screen.getByRole("heading", { name: "Transformador" })).toBeTruthy();
+    expect(screen.getByText("TRAFO")).toBeTruthy();
+    expect(codes()).toEqual(["CV", "CVTC", "CVAF", "PR", "PRFV", "PM"]);
+    expect(within(table()).getByText("14 elementos")).toBeTruthy();
+    expect(within(table()).getAllByLabelText("Código bloqueado")).toHaveLength(3);
+  });
+
+  it("busca por nombre o código sin distinguir mayúsculas ni tildes", async () => {
+    renderPage();
+    await loaded();
+
+    fireEvent.change(screen.getByLabelText("Buscar subtipo por nombre o código"), {
+      target: { value: "pedestál" },
+    });
+
+    expect(codes()).toEqual(["PR", "PRFV", "PM"]);
+  });
+
+  it("pagina de 10 en 10 y al buscar vuelve a la página 1", async () => {
+    mocks.getSubTypes.mockResolvedValue([
+      sub(1002, "Convencional", "CV", 1),
+      ...Array.from({ length: 22 }, (_, i) => sub(5000 + i, `Subtipo ${i + 1}`, `S${i + 1}`, 1)),
+    ]);
+    renderPage();
+    await loaded();
+
+    expect(codes()).toHaveLength(10);
+    expect(screen.getByText(/Mostrando/).textContent).toContain("23");
+    fireEvent.click(screen.getByRole("button", { name: "Página siguiente" }));
+    fireEvent.click(screen.getByRole("button", { name: "Página siguiente" }));
+    expect(codes()).toEqual(["S20", "S21", "S22"]);
+
+    // «s1» da 11 (S1 y S10–S19): sin volver a la página 1 se vería la 2.
+    fireEvent.change(screen.getByLabelText("Buscar subtipo por nombre o código"), {
+      target: { value: "s1" },
+    });
+    expect(codes()).toHaveLength(10);
+    expect(codes()[0]).toBe("S1");
+  });
+
+  it("un id que no existe muestra el error", async () => {
+    renderPage("/types/999");
+    expect(await screen.findByText("No existe el tipo 999")).toBeTruthy();
+  });
+
+  it("no deja borrar el tipo mientras tenga subtipos activos", async () => {
+    renderPage();
+    await loaded();
+
+    expect((screen.getByRole("button", { name: "Borrar tipo" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+  });
+});
+
+describe("TypeDetailPage: subtipo nuevo y código sugerido", () => {
+  it("sugiere con los hermanos del tipo y preselecciona tipo de diseño y campo", async () => {
+    const dialog = await openNewSubtype();
+
+    fireEvent.change(nameInput(dialog), { target: { value: "Pedestal Radial Antifraude" } });
+
+    expect(codeInput(dialog).value).toBe("PRAF");
+    expect(comboValue(dialog, "Tipo de diseño")).toBe("Pedestales");
+    expect(comboValue(dialog, "Campo")).toMatch(/^Campo 2 · 2 claves/);
+  });
+
+  it("crea en el tipo del detalle", async () => {
+    mocks.createSubType.mockResolvedValue({});
+    const dialog = await openNewSubtype();
+    fireEvent.change(nameInput(dialog), { target: { value: "Pedestal Radial Antifraude" } });
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Crear" }));
+
+    await waitFor(() =>
+      expect(mocks.createSubType).toHaveBeenCalledWith({
+        name: "Pedestal Radial Antifraude",
+        code: "PRAF",
+        typeId: 1002,
+        fieldId: 2,
+        designTypeId: 2,
+      }),
+    );
+  });
+
+  it("no pisa el código escrito a mano, y «Volver a sugerir» lo recupera", async () => {
+    const dialog = await openNewSubtype();
+    fireEvent.change(nameInput(dialog), { target: { value: "Pedestal Radial" } });
+    fireEvent.change(codeInput(dialog), { target: { value: "prx-1" } });
+
+    fireEvent.change(nameInput(dialog), { target: { value: "Pedestal Radial Antifraude" } });
+
+    expect(codeInput(dialog).value).toBe("PRX1");
+    fireEvent.click(within(dialog).getByRole("button", { name: /Volver a sugerir \(PRAF\)/ }));
+    expect(codeInput(dialog).value).toBe("PRAF");
+  });
+
+  it("avisa si el código existe en cualquier tipo, incluidos los borrados", async () => {
+    const dialog = await openNewSubtype();
+    fireEvent.change(nameInput(dialog), { target: { value: "Otro" } });
+
+    fireEvent.change(codeInput(dialog), { target: { value: "rs" } });
+    expect(within(dialog).getByText("RS ya es de «Reactor Seco»")).toBeTruthy();
+
+    fireEvent.change(codeInput(dialog), { target: { value: "SEF" } });
+    expect(within(dialog).getByText(/SEF ya es de «Seco Clase F» \(borrado/)).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Crear" }));
+    expect(mocks.createSubType).not.toHaveBeenCalled();
+  });
+
+  it("muestra junto al código el 409 del back y conserva lo escrito", async () => {
+    mocks.createSubType.mockRejectedValue(conflict("El código PRAF ya es del subtipo X"));
+    const dialog = await openNewSubtype();
+    fireEvent.change(nameInput(dialog), { target: { value: "Pedestal Radial Antifraude" } });
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Crear" }));
+
+    expect(await within(dialog).findByText("El código PRAF ya es del subtipo X")).toBeTruthy();
+    expect(codeInput(dialog).value).toBe("PRAF");
+  });
+});
+
+describe("TypeDetailPage: código bloqueado", () => {
+  it("en un subtipo con elementos, el código es de solo lectura y no se envía", async () => {
+    mocks.updateSubType.mockResolvedValue(undefined);
+    renderPage();
+    await loaded();
+    fireEvent.click(screen.getByRole("button", { name: "Editar CV" }));
+    const dialog = screen.getByRole("dialog");
+
+    expect(codeInput(dialog).readOnly).toBe(true);
+    expect(
+      within(dialog).getByText(/14 elementos ya llevan este código en su referencia SAP/),
+    ).toBeTruthy();
+
+    fireEvent.change(nameInput(dialog), { target: { value: "Convencional estándar" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Actualizar" }));
+
+    await waitFor(() =>
+      expect(mocks.updateSubType).toHaveBeenCalledWith(1002, {
+        name: "Convencional estándar",
+        designTypeId: 1,
+      }),
+    );
+  });
+
+  it("un subtipo sin elementos sí cambia de código", async () => {
+    mocks.updateSubType.mockResolvedValue(undefined);
+    renderPage();
+    await loaded();
+    fireEvent.click(screen.getByRole("button", { name: "Editar PRFV" }));
+    const dialog = screen.getByRole("dialog");
+
+    fireEvent.change(codeInput(dialog), { target: { value: "PRFM" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Actualizar" }));
+
+    await waitFor(() =>
+      expect(mocks.updateSubType).toHaveBeenCalledWith(
+        1022,
+        expect.objectContaining({ code: "PRFM", fieldId: 2 }),
+      ),
+    );
+  });
+});
+
+describe("TypeDetailPage: borrar y restaurar", () => {
+  it("al borrar un subtipo con elementos avisa que lo conservan y que el código queda reservado", async () => {
+    mocks.removeSubType.mockResolvedValue(undefined);
+    renderPage();
+    await loaded();
+
+    fireEvent.click(screen.getByRole("button", { name: "Borrar CVTC" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(/8 elementos lo siguen usando/)).toBeTruthy();
+    expect(within(dialog).getByText(/queda\s+reservado/)).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Borrar" }));
+    await waitFor(() => expect(mocks.removeSubType).toHaveBeenCalledWith(1003));
+  });
+
+  it("«Mostrar borrados» lista los borrados y permite restaurarlos", async () => {
+    mocks.restoreSubType.mockResolvedValue(undefined);
+    renderPage();
+    await loaded();
+    expect(screen.queryByText("Seco Clase F")).toBeNull();
+
+    fireEvent.click(screen.getByLabelText("Mostrar borrados"));
+    expect(codes()).toContain("SEF");
+
+    fireEvent.click(screen.getByRole("button", { name: "Restaurar SEF" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Restaurar" }));
+    await waitFor(() => expect(mocks.restoreSubType).toHaveBeenCalledWith(1027));
+  });
+});
