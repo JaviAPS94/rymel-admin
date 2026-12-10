@@ -17,6 +17,7 @@ import { PhantomItemEditorPage } from "@pages/PhantomItemEditorPage";
 import { SemiFinishedListPage } from "@pages/SemiFinishedListPage";
 import { TypeListPage } from "@pages/TypeListPage";
 import { TypeDetailPage } from "@pages/TypeDetailPage";
+import { ElementFormatPage } from "@pages/ElementFormatPage";
 import { ProtectedRoute } from "@components/ProtectedRoute";
 import { useAuthStore } from "@store/authStore";
 import { Role } from "@/types/user.types";
@@ -106,6 +107,18 @@ const App = () => {
         <Route path="/types/:id">
           <ProtectedRoute roles={[Role.ADMIN]}>
             <TypeDetailPage />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/types/:id/sap-reference">
+          <ProtectedRoute roles={[Role.ADMIN]}>
+            <ElementFormatPage kind="SAP_REFERENCE" />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/types/:id/description">
+          <ProtectedRoute roles={[Role.ADMIN]}>
+            <ElementFormatPage kind="DESCRIPTION" />
           </ProtectedRoute>
         </Route>
 

@@ -6,9 +6,6 @@ import type {
   DesignCodeTensionLetter,
   CreateDesignCodeTensionLetterDto,
   UpdateDesignCodeTensionLetterDto,
-  DesignCodeSapSegmentMapping,
-  CreateDesignCodeSapSegmentMappingDto,
-  UpdateDesignCodeSapSegmentMappingDto,
   DesignCodeSuffixFormat,
   CreateDesignCodeSuffixFormatDto,
   UpdateDesignCodeSuffixFormatDto,
@@ -53,12 +50,6 @@ export const secondaryTensionLetterService = createRuleResourceService<
   CreateDesignCodeTensionLetterDto,
   UpdateDesignCodeTensionLetterDto
 >("secondary-tension-letters");
-
-export const sapSegmentMappingService = createRuleResourceService<
-  DesignCodeSapSegmentMapping,
-  CreateDesignCodeSapSegmentMappingDto,
-  UpdateDesignCodeSapSegmentMappingDto
->("sap-segment-mappings");
 
 export const suffixFormatService = createRuleResourceService<
   DesignCodeSuffixFormat,

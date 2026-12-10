@@ -6,7 +6,6 @@ import {
   usePowerLetters,
   usePrimaryTensionLetters,
   useSecondaryTensionLetters,
-  useSapSegmentMappings,
   useSuffixFormats,
 } from "@hooks/useDesignCodeRules";
 
@@ -19,19 +18,6 @@ const PHASE_TYPE_LABELS: Record<string, string> = {
   MONOFASICA: "Monofásica",
   TRIFASICA: "Trifásica",
 };
-
-const SEGMENT_NAME_OPTIONS = [
-  { value: "FASE", label: "Fase" },
-  { value: "POTENCIA", label: "Potencia" },
-  { value: "TENSION_PRIMARIA", label: "Tensión primaria" },
-  { value: "TENSION_SECUNDARIA", label: "Tensión secundaria" },
-  { value: "SUFIJO_FINAL", label: "Sufijo final" },
-  { value: "PAIS_CODE", label: "Código de país" },
-];
-
-const SEGMENT_NAME_LABELS: Record<string, string> = Object.fromEntries(
-  SEGMENT_NAME_OPTIONS.map((option) => [option.value, option.label])
-);
 
 const SUFFIX_PATTERN_OPTIONS = [
   { value: "LETTER_SUFFIX", label: "Letra pegada al año (26A)" },
@@ -58,7 +44,6 @@ const TABS = [
   { id: "power", label: "Potencia" },
   { id: "primaryTension", label: "Tensión Primaria" },
   { id: "secondaryTension", label: "Tensión Secundaria" },
-  { id: "sapSegmentMapping", label: "Mapeo ERP" },
   { id: "suffixFormats", label: "Sufijos" },
 ] as const;
 
@@ -72,7 +57,7 @@ export const DesignCodeRulesPage = () => {
       <PageHeader
         eyebrow="Administración"
         title="Reglas de código"
-        description="Las tablas que alimentan la generación automática del código de diseño."
+        description="Las tablas que alimentan la generación automática del código de diseño. Qué segmento de la referencia SAP es cada dato se configura en la referencia SAP de cada tipo (Catálogos → Tipos y subtipos)."
       />
 
       <Page>
@@ -192,33 +177,6 @@ export const DesignCodeRulesPage = () => {
             ]}
             hooks={useSecondaryTensionLetters}
             validate={validateMinMax("tensionValueMin", "tensionValueMax")}
-          />
-        )}
-
-        {activeTab === "sapSegmentMapping" && (
-          <DesignCodeRuleSection
-            title="Mapeo de Segmentos ERP"
-            description="Posición (0-based) de cada segmento dentro de la referencia ERP, separada por guiones"
-            newButtonLabel="Nueva regla de mapeo"
-            fields={[
-              {
-                key: "segmentName",
-                label: "Segmento",
-                type: "select",
-                options: SEGMENT_NAME_OPTIONS,
-              },
-              { key: "segmentIndex", label: "Posición (0-based)", type: "number" },
-            ]}
-            columns={[
-              {
-                key: "segmentName",
-                label: "Segmento",
-                render: (row) =>
-                  SEGMENT_NAME_LABELS[row.segmentName] || row.segmentName,
-              },
-              { key: "segmentIndex", label: "Posición (0-based)" },
-            ]}
-            hooks={useSapSegmentMappings}
           />
         )}
 
