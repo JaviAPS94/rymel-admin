@@ -4,7 +4,6 @@ import {
   powerLetterService,
   primaryTensionLetterService,
   secondaryTensionLetterService,
-  sapSegmentMappingService,
   suffixFormatService,
 } from "@services/designCodeRulesService";
 
@@ -84,11 +83,6 @@ export const usePrimaryTensionLetters = createRuleResourceHooks(
 export const useSecondaryTensionLetters = createRuleResourceHooks(
   "design-code-secondary-tension-letters",
   secondaryTensionLetterService
-);
-
-export const useSapSegmentMappings = createRuleResourceHooks(
-  "design-code-sap-segment-mappings",
-  sapSegmentMappingService
 );
 
 export const useSuffixFormats = createRuleResourceHooks(

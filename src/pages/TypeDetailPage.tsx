@@ -26,6 +26,7 @@ import {
   Tag,
 } from '@rymel/ui';
 import { Layout } from '@components/Layout';
+import { ElementFormatCard } from '@components/element-format/ElementFormatCard';
 import { ProductTypeFormModal } from '@components/type-subtype/ProductTypeFormModal';
 import { SubTypeFormModal } from '@components/type-subtype/SubTypeFormModal';
 import {
@@ -172,6 +173,13 @@ export const TypeDetailPage = () => {
       />
 
       <Page>
+        {!isDeleted && (
+          <>
+            <ElementFormatCard typeId={type.id} kind="SAP_REFERENCE" />
+            <ElementFormatCard typeId={type.id} kind="DESCRIPTION" />
+          </>
+        )}
+
         <UICard as="div" role="search" className="flex flex-wrap items-end gap-3">
           <FilterField label="Buscar" className="max-w-md">
             <UIInput

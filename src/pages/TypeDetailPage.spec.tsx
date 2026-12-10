@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Route, Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { conflict, loadDefaults, sub } from "./typeSubtype.fixtures";
+import { D1, format, loadSapReferenceDefaults, V1 } from "./elementFormat.fixtures";
 
 const mocks = vi.hoisted(() => ({
   getTypes: vi.fn(),
@@ -27,7 +28,20 @@ const mocks = vi.hoisted(() => ({
   restoreSubType: vi.fn(),
 }));
 
+const sapMocks = vi.hoisted(() => ({
+  list: vi.fn(),
+  fieldKeys: vi.fn(),
+  elements: vi.fn(),
+  preview: vi.fn(),
+  impact: vi.fn(),
+  createDraft: vi.fn(),
+  updateDraft: vi.fn(),
+  activate: vi.fn(),
+  discard: vi.fn(),
+}));
+
 vi.mock("@services/typeSubtypeService", () => ({ typeSubtypeService: mocks }));
+vi.mock("@services/elementFormatService", () => ({ elementFormatService: sapMocks }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@components/Layout", () => ({
   Layout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -72,7 +86,10 @@ const openNewSubtype = async () => {
   return screen.getByRole("dialog");
 };
 
-beforeEach(() => loadDefaults(mocks));
+beforeEach(() => {
+  loadDefaults(mocks);
+  loadSapReferenceDefaults(sapMocks);
+});
 
 describe("TypeDetailPage: subtipos del tipo", () => {
   it("muestra el tipo y solo sus subtipos activos, con su uso", async () => {
@@ -271,5 +288,43 @@ describe("TypeDetailPage: borrar y restaurar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Restaurar SEF" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Restaurar" }));
     await waitFor(() => expect(mocks.restoreSubType).toHaveBeenCalledWith(1027));
+  });
+
+  it("resume la referencia SAP activa y avisa del borrador pendiente", async () => {
+    sapMocks.list.mockImplementation(async (_typeId: number, kind: string) =>
+      kind === "DESCRIPTION" ? [D1] : [format(2, 2, "DRAFT"), V1],
+    );
+    renderPage();
+    await loaded();
+
+    const card = screen.getByText("Referencia SAP").closest("section") as HTMLElement;
+    expect(await within(card).findByText(/v1 · activa desde/)).toBeTruthy();
+    expect(await within(card).findByTestId("sap-reference-example")).toHaveProperty(
+      "textContent",
+      "1-25-220-120-CVFM-CG-NTCA-CO-ST",
+    );
+    expect(within(card).getByText(/Fases · Potencia \[kVA\]/)).toBeTruthy();
+    expect(within(card).getByText("Hay un borrador (v2) sin activar.")).toBeTruthy();
+    expect(
+      within(card).getByRole("button", { name: "Configurar referencia sap" }),
+    ).toBeTruthy();
+  });
+
+  it("resume la descripción activa con su largo y lleva a su configuración", async () => {
+    renderPage();
+    await loaded();
+
+    const card = screen.getByText("Descripción").closest("section") as HTMLElement;
+    expect(await within(card).findByText(/v1 · activa desde/)).toBeTruthy();
+    expect(await within(card).findByTestId("description-example")).toHaveProperty(
+      "textContent",
+      "TRAFO 1F 25KVA 220/120 CG ST",
+    );
+    expect(within(card).getByText("28/40")).toBeTruthy();
+    expect(within(card).getByText(/Tipo · Fases·F · Potencia \[kVA\]·KVA/)).toBeTruthy();
+    expect(within(card).getByText("espacio")).toBeTruthy();
+    expect(within(card).queryByText(/borrador/)).toBeNull();
+    expect(sapMocks.list).toHaveBeenCalledWith(1002, "DESCRIPTION");
+    within(card).getByRole("button", { name: "Configurar descripción" });
   });
 });
