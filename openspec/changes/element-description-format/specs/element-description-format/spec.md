@@ -12,22 +12,30 @@ Cada tipo SHALL poder tener, para la clase `DESCRIPTION`, como máximo una versi
 - **THEN** la base lo acepta, y rechaza una segunda descripción `ACTIVE` para `TRAFO`
 
 ### Requirement: Armado de la descripción
-El valor de cada segmento SHALL ser `prefix + valor + suffix`, con el valor recortado. Los segmentos SHALL unirse con `separator_before` cuando lo tengan, y con el separador del formato si no. `SPECIFICATION_KIND` SHALL valer `standard_text` si la `specification` del elemento es `ST` y `special_text` si es otra; si el elemento no tiene `specification`, SHALL usar su ítem especial.
+El valor de cada segmento SHALL ser `prefix + valor + suffix`, con el valor recortado. Los segmentos SHALL unirse con `separator_before` cuando lo tengan, y con el separador del formato si no. `SPECIFICATION_KIND` SHALL valer `standard_text` si la `specification` del elemento es `ST`, y la letra del ítem especial si es otra: el valor de `specification`, que es el mismo con el que termina la referencia SAP. Si el elemento no tiene `specification`, SHALL decidir con su ítem especial y usar la letra de ese ítem.
 
 #### Scenario: Ejemplo del ERP
 - **WHEN** se arma la descripción v1 de un elemento estándar `TRAFO` con fases `1`, potencia `10`, tensiones `13200` y `240`, y conexión `B`
 - **THEN** el resultado es `TRAFO 1F 10KVA 13200/240 B ST`
 
 #### Scenario: Elemento especial
-- **WHEN** la especificación del elemento es `B` (ítem especial) y el segmento tiene `special_text = 'SP'`
-- **THEN** el último bloque es `SP`
+- **WHEN** la especificación del elemento es `B` (ítem especial «Bil Aumentado»)
+- **THEN** el último bloque de la descripción es `B`, igual que el último segmento de su referencia SAP
+
+#### Scenario: Especial sin especificación
+- **WHEN** el elemento no trae `specification` y su ítem especial es `N`
+- **THEN** el último bloque es `N`
+
+#### Scenario: Especial sin letra
+- **WHEN** el elemento es especial y no se conoce su letra
+- **THEN** el armado devuelve el error «Falta el valor de «Estándar / especial»» y la norma no se guarda
 
 #### Scenario: Valor vacío
 - **WHEN** la conexión está vacía
 - **THEN** el armado devuelve el error «Falta el valor de «Conexión»» y no escribe ni prefijo ni sufijo para ese segmento
 
 ### Requirement: Piezas exclusivas de cada clase
-El back SHALL rechazar con 400 al guardar el borrador, y con 409 al activar, un formato `SAP_REFERENCE` con `prefix`, `suffix`, `separator_before` o `SPECIFICATION_KIND`, y un formato `DESCRIPTION` con roles. En `DESCRIPTION`, `SPECIFICATION_KIND` SHALL aparecer como mucho una vez, con `standard_text` y `special_text` no vacíos.
+El back SHALL rechazar con 400 al guardar el borrador, y con 409 al activar, un formato `SAP_REFERENCE` con `prefix`, `suffix`, `separator_before` o `SPECIFICATION_KIND`, y un formato `DESCRIPTION` con roles. En `DESCRIPTION`, `SPECIFICATION_KIND` SHALL aparecer como mucho una vez, con `standard_text` no vacío. El segmento SHALL NOT tener texto de especial.
 
 #### Scenario: Sufijo en la referencia SAP
 - **WHEN** un ADMIN guarda un borrador de referencia SAP con `suffix = 'KVA'` en la potencia

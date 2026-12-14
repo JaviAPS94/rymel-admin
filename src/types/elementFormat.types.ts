@@ -35,9 +35,11 @@ export interface ElementFormatSegment {
   suffix?: string | null;
   /** Solo descripción: unión con el anterior; null = separador, '' = pegado. */
   separatorBefore?: string | null;
-  /** Solo `SPECIFICATION_KIND`. */
+  /**
+   * Solo `SPECIFICATION_KIND`: texto si el elemento es estándar. Si es
+   * especial, el back usa la letra del ítem especial.
+   */
   standardText?: string | null;
-  specialText?: string | null;
 }
 
 export interface ElementFormat {

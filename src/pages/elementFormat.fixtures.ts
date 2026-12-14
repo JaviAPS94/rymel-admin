@@ -110,7 +110,7 @@ export const D1_SEGMENTS: ElementFormatSegment[] = [
   { source: "ELEMENT_FIELD", fieldKey: "primaryVoltage" },
   { source: "ELEMENT_FIELD", fieldKey: "secondaryVoltage", separatorBefore: "/" },
   { source: "ELEMENT_FIELD", fieldKey: "connection" },
-  { source: "SPECIFICATION_KIND", standardText: "ST", specialText: "SP" },
+  { source: "SPECIFICATION_KIND", standardText: "ST" },
 ];
 
 export const descriptionFormat = (

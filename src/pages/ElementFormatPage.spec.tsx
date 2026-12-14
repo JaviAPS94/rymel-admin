@@ -303,7 +303,7 @@ describe("ElementFormatPage: descripción", () => {
     expect(sap.list).toHaveBeenCalledWith(1002, "DESCRIPTION");
   });
 
-  it("el editor tiene prefijo, sufijo, unión y los textos de estándar/especial, y guarda sin roles", async () => {
+  it("el editor tiene prefijo, sufijo, unión y el texto de estándar (el especial usa su letra), y guarda sin roles", async () => {
     withDescriptionDraft();
     renderPage("DESCRIPTION");
     const table = await draftTable();
@@ -312,7 +312,8 @@ describe("ElementFormatPage: descripción", () => {
     expect(within(table).getByText("Unión")).toBeTruthy();
     expect(within(table).getByText("Sufijo")).toBeTruthy();
     expect((screen.getByLabelText("Texto estándar del segmento 7") as HTMLInputElement).value).toBe("ST");
-    expect((screen.getByLabelText("Texto especial del segmento 7") as HTMLInputElement).value).toBe("SP");
+    expect(screen.queryByLabelText("Texto especial del segmento 7")).toBeNull();
+    expect(screen.getByTestId("special-letter-7").textContent).toBe("Letra del especial");
     expect((screen.getByLabelText("Sufijo del segmento 3") as HTMLInputElement).value).toBe("KVA");
 
     fireEvent.change(screen.getByLabelText("Sufijo del segmento 3"), { target: { value: "kVA" } });
@@ -324,10 +325,10 @@ describe("ElementFormatPage: descripción", () => {
     expect(data.segments[2]).toMatchObject({ fieldKey: "power", suffix: "kVA", role: null });
     expect(data.segments[4]).toMatchObject({ fieldKey: "secondaryVoltage", separatorBefore: "/" });
     expect(data.segments[0].separatorBefore).toBeNull();
+    expect(data.segments[6]).not.toHaveProperty("specialText");
     expect(data.segments[6]).toMatchObject({
       source: "SPECIFICATION_KIND",
       standardText: "ST",
-      specialText: "SP",
       prefix: null,
       suffix: null,
     });
