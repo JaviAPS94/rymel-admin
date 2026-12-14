@@ -439,7 +439,15 @@ const DraftEditorCard = ({
           invalidRows={rowsIn(problems)}
         />
 
-        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+        {/*
+          `SectionCard` recorta su contenido (`overflow-hidden`) y este bloque es
+          lo último de la tarjeta: con la lista de elementos abierta gana alto
+          para que el menú no quede cortado, como `HorizontalScroll`.
+        */}
+        <div
+          data-testid="preview-box"
+          className="rounded-xl border border-gray-200 bg-gray-50 p-4 [&:has([aria-expanded=true])]:pb-72"
+        >
           <p className="mb-3 font-semibold text-gray-900">Vista previa</p>
           <Field label="Elemento de ejemplo" className="max-w-md">
             <Select
