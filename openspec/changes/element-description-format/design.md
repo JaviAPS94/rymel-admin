@@ -9,7 +9,7 @@
 La descripción es otro texto armado con los datos del mismo elemento, con la misma vida (versiones, congelado, vista previa) y tres diferencias de forma: texto pegado al valor, unión distinta entre segmentos y un dato derivado (estándar/especial).
 
 Respuestas de Alex (2026-12-09):
-- Texto de especial: **configurable en el admin**.
+- Texto de especial: **configurable en el admin**. *Reemplazado el 2026-12-13 por D11: el especial termina con la letra de su ítem especial.*
 - Descripciones existentes al activar una versión nueva: **se congelan**.
 - Largo máximo: **40 caracteres**, que se exige al activar y al guardar.
 
@@ -57,7 +57,7 @@ Columnas nuevas en `element_format_segment`, todas `NULL`:
 | `suffix nvarchar(10)` | texto después del valor | `F`, `KVA` |
 | `separator_before nvarchar(3)` | unión con el segmento anterior; `NULL` = separador del formato, `''` = pegado | `/` en la tensión secundaria |
 | `standard_text nvarchar(10)` | texto si el elemento es estándar (solo `SPECIFICATION_KIND`) | `ST` |
-| `special_text nvarchar(10)` | texto si es especial (solo `SPECIFICATION_KIND`) | `SP` |
+| `special_text nvarchar(10)` | texto si es especial (solo `SPECIFICATION_KIND`). *Eliminada por D11.* | `SP` |
 
 Fuente nueva `SPECIFICATION_KIND`. Para decidir si un elemento es especial **se mira el valor `specification`** (cualquier valor distinto de `ST`) y, solo si falta, la marca de ítem especial.
 
@@ -65,7 +65,7 @@ Fuente nueva `SPECIFICATION_KIND`. Para decidir si un elemento es especial **se 
 
 Validación por clase, al guardar el borrador (400) y al activar (409):
 - `SAP_REFERENCE`: `prefix`, `suffix`, `separator_before` y `SPECIFICATION_KIND` están **prohibidos**. La foto de segmentos guarda el valor crudo que el código de diseño lee por rol, y un sufijo lo rompería. Abrirlo en el futuro es un change aparte.
-- `DESCRIPTION`: los **roles** están prohibidos, porque nadie lee la descripción por rol. `SPECIFICATION_KIND` exige `standard_text` y `special_text` no vacíos, y como mucho hay uno por formato. `separator_before` no aplica al primer segmento.
+- `DESCRIPTION`: los **roles** están prohibidos, porque nadie lee la descripción por rol. `SPECIFICATION_KIND` exige `standard_text` no vacío (y, hasta D11, también `special_text`), y como mucho hay uno por formato. `separator_before` no aplica al primer segmento.
 
 El valor de un segmento se arma como `prefix + valor + suffix`. Si el valor está vacío, falta: no se escriben ni el prefijo ni el sufijo, y se registra el error «Falta el valor de «X»», igual que en la referencia SAP.
 
@@ -119,7 +119,7 @@ No se agrega a `ElementOutputDto` del cliente (Non-Goal). El admin la ve en la v
 - `SapReferenceFormatPage` → `ElementFormatPage kind`, con dos rutas ADMIN: `/types/:id/sap-reference` y `/types/:id/description`. Así los enlaces de la referencia no cambian.
 - `SapReferenceCard` → `ElementFormatCard kind`. `TypeDetailPage` muestra las dos tarjetas.
 - Un objeto `KIND_UI[kind]` concentra lo que cambia: título, columnas del editor, separadores permitidos, secciones del diálogo de impacto y si muestra el contador de largo.
-- `SegmentEditor` muestra `Rol` para `SAP_REFERENCE` y `Prefijo · Sufijo · Unión` para `DESCRIPTION`. Si la fuente es «Estándar / especial», en lugar de `Campo` muestra dos inputs: «Estándar» y «Especial».
+- `SegmentEditor` muestra `Rol` para `SAP_REFERENCE` y `Prefijo · Sufijo · Unión` para `DESCRIPTION`. Si la fuente es «Estándar / especial», en lugar de `Campo` muestra el input «Estándar» y, desde D11, el texto fijo «Letra del especial» en lugar del input «Especial».
 
 Boceto de `/types/1002/description`. Hay que validarlo antes de programar la pantalla.
 
@@ -173,10 +173,21 @@ Un script `check-element-description-format.ts` corre antes de la migración: co
 
 back (migración) → admin. El front no cambia. Si `sap-reference-format` y este change se despliegan juntos, las migraciones corren en orden (`1789000…` y después `1789100…`). Si se despliegan por separado, también funciona. Lo que no se puede es desplegar el admin de este change con el back anterior, porque las rutas `/element-format` no existirían. Por eso el back va primero.
 
+### D11. El especial termina con la letra de su ítem especial (2026-12-13)
+
+Decidido por Alex al revisar las descripciones: un elemento especial no termina en un texto fijo (`SP`) sino en **la letra de su ítem especial**, la misma con la que termina su referencia SAP. El elemento 1014 tenía `3-100-100-100-CV-CVY-NTCA-CO-B` y `TRAFO 3F 100KVA 100/100 CVY SP`; ahora su descripción es `… CVY B`.
+
+- **De dónde sale la letra: del valor `specification`.** Es la letra que el cliente guarda al elegir el ítem especial (`SpecialSpecification`) y hoy es exactamente el último segmento de la referencia SAP de `TRAFO`. Si el elemento es especial y no trae `specification`, se usa la letra de su ítem especial (`BuildContext.specialLetter`, que llenan `contextFromElement` y `NormService`). Si no hay letra, el armado da «Falta el valor de «Estándar / especial»» y la norma no se guarda.
+  - *Descartado: cortar el último tramo de la referencia SAP.* Ata la descripción al orden de la estructura SAP: si el ADMIN la reordena o alguien escribe la referencia a mano, la descripción tomaría otro valor.
+- **`special_text` se elimina** de la base, el DTO, la entidad, el servicio y el admin. El texto de especial deja de ser configurable; el de estándar sigue siéndolo.
+- La regla para decidir si un elemento es especial no cambia (`specification` distinta de `ST`; si falta, el ítem especial). Un estándar con ítem especial sigue siendo estándar.
+- Migración `1789200000000-description-special-letter`: cambia el texto de especial por la letra al final de la descripción de los especiales (hoy 1014, 2026 y 2038, todos `B`) y elimina la columna. Aborta sin cambiar nada si la `specification` de un especial no coincide con la letra de su ítem especial, si falta la letra, si la descripción no termina con el texto de especial o si alguna pasaría de 40. El `down` vuelve a crear la columna con `SP` y devuelve `SP` a los especiales.
+- El largo no es un riesgo: la letra ocupa 1 carácter y `SP`, 2.
+
 ## Risks / Trade-offs
 
 - **Descripciones reales más largas que las de prueba.** Los datos de hoy son de prueba (tensiones `100/100`). Un transformador real como `TRAFO 3F 1500KVA 34500/13200 CBU ST` mide 35, todavía bajo 40, pero con poco margen. La regla de activación lo detecta antes de que entre una estructura que no cabe, y el 400 al guardar evita un elemento que no se pueda mandar al ERP. Si pasa a menudo, se acorta la estructura (por ejemplo, sin el código de tipo) desde el admin.
-- **`SP` es una suposición.** El ejemplo solo muestra `ST`. La v1 sale con `SP` para especial; el ADMIN lo puede cambiar el primer día sin código (Open Questions).
+- ~~**`SP` es una suposición.**~~ Resuelto por D11: el especial termina con la letra de su ítem especial.
 - **Renombrar tablas en caliente.** Si el back viejo corre mientras la migración renombra, fallaría. El despliegue ya es migración + back nuevo en el mismo paso, así que no cambia nada del procedimiento actual.
 - **Dos textos con reglas de congelado iguales pero independientes.** Un elemento con la referencia SAP manual tiene igual la descripción calculada, a partir de sus valores. Es lo deseado, porque la descripción describe el producto y no la referencia.
 
@@ -205,6 +216,6 @@ El chequeo HTTP (`scratchpad/http-check.js`) creaba la norma de prueba **sin** e
 
 ## Open Questions
 
-- ¿El texto de especial es `SP`, `ES` u otro? La v1 sale con `SP` y se cambia en el admin.
+- ~~¿El texto de especial es `SP`, `ES` u otro?~~ Resuelto por D11: la letra del ítem especial.
 - `descripcionCorta` (`1BOG17XM0ALAU`) parece codificar fase, BIL, grupo, etc. Necesita su propio análisis: ¿se arma con este mismo modelo o con otra lógica?
 - ¿Cuándo y cómo se envía la descripción al ERP? Hoy la integración solo **lee** accesorios (`accesory.service.ts`).

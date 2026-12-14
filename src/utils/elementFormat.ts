@@ -104,7 +104,7 @@ export const segmentName = (
   }
   if (segment.source === 'LITERAL') return `«${segment.literal ?? ''}»`;
   if (segment.source === 'SPECIFICATION_KIND') {
-    return `${segment.standardText || '?'} / ${segment.specialText || '?'}`;
+    return `${segment.standardText || '?'} / letra del especial`;
   }
   return SOURCE_SHORT[segment.source];
 };
@@ -127,7 +127,7 @@ export const toSegmentPayload = (
   kind: ElementFormatKind = 'SAP_REFERENCE',
 ): ElementFormatSegment[] =>
   segments.map(
-    ({ source, fieldKey, literal, role, prefix, suffix, separatorBefore, standardText, specialText }, index) => {
+    ({ source, fieldKey, literal, role, prefix, suffix, separatorBefore, standardText }, index) => {
       const description = kind === 'DESCRIPTION';
       const kindText = source === 'SPECIFICATION_KIND';
       return {
@@ -140,7 +140,6 @@ export const toSegmentPayload = (
         separatorBefore:
           description && index > 0 && separatorBefore !== undefined ? separatorBefore : null,
         standardText: kindText ? (standardText ?? null) : null,
-        specialText: kindText ? (specialText ?? null) : null,
       };
     },
   );

@@ -28,8 +28,17 @@
 - [x] 4.5 `ActivateFormatDialog` por clase (sin BOM ni roles en la descripción; problema de largo)
 - [x] 4.6 Tests: la página de descripción (ver activa, editar sufijo, activar con el error de largo, activar bien), la tarjeta, y los tests de referencia SAP sin regresiones
 
-## 5. Cierre
+## 5. El especial termina con la letra de su ítem especial (D11)
 
-- [ ] 5.1 Prueba manual: crear una norma en el cliente y ver la descripción en la vista previa del admin; cambiar `SP` y activar
-- [ ] 5.2 Desplegar en orden back → admin
-- [ ] 5.3 PRs con `prs-rymel`, junto con los de `sap-reference-format` o encadenados a ellos
+- [x] 5.1 Reglas: `SPECIFICATION_KIND` usa `standard_text` o la letra de `specification`; si falta, `BuildContext.specialLetter` (desde `contextFromElement` y `NormService`); sin letra, «Falta el valor»
+- [x] 5.2 `kindViolations` solo exige el texto de estándar; quitar `specialText` del DTO, la entidad y el servicio
+- [x] 5.3 Respaldo y migración `1789200000000-description-special-letter`: especiales a su letra, abortar si algo no cuadra, quitar `special_text`; `down` probado (revert y run de nuevo)
+- [x] 5.4 `check-element-descriptions.ts`: especiales con su letra, como su referencia SAP; estándar con `ST`; sin `special_text`. `check-element-description-format.ts` con la letra
+- [x] 5.5 Tests del back: especial con su letra, la misma que la referencia SAP, letra del ítem especial sin `specification`, `specification` manda, estándar con ítem especial, especial sin letra, validación solo con estándar
+- [x] 5.6 Admin: «Letra del especial» en lugar del input de especial; resumen `ST / letra del especial`; payload, tipos, fixtures y tests sin `specialText`
+
+## 6. Cierre
+
+- [ ] 6.1 Prueba manual: crear una norma en el cliente y ver la descripción en la vista previa del admin; crear un elemento especial con otra letra (por ejemplo `N`) y ver que su descripción termina en `N`, como su referencia SAP
+- [ ] 6.2 Desplegar en orden back → admin
+- [ ] 6.3 PRs con `prs-rymel`, junto con los de `sap-reference-format` o encadenados a ellos

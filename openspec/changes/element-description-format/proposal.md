@@ -17,7 +17,7 @@ La estructura de la descripción no se puede expresar con el modelo actual de la
 
 1. **Texto pegado al valor**: `1` → `1F`, `10` → `10KVA`.
 2. **Unión distinta entre dos segmentos**: las tensiones van con `/` y el resto con espacio (`13200/240`).
-3. **Un dato derivado**: estándar o especial no es el valor de un campo. Se deduce de si el elemento tiene ítem especial, y el texto de cada caso lo decide el ADMIN.
+3. **Un dato derivado**: estándar o especial no es el valor de un campo. Se deduce de si el elemento tiene ítem especial. El texto de estándar lo decide el ADMIN; el especial lleva la letra de su ítem especial (design D11).
 
 Medido en la base `project` el 2026-12-09, aplicando la estructura del ejemplo:
 
@@ -30,14 +30,14 @@ Medido en la base `project` el 2026-12-09, aplicando la estructura del ejemplo:
 **project-back**
 
 - **Un solo modelo de formatos para los dos textos.** Las tablas de `sap-reference-format` pasan a llamarse `element_format` y `element_format_segment` y ganan la columna `kind` (`SAP_REFERENCE` | `DESCRIPTION`). La regla «una activa y un borrador» pasa a ser **por tipo y por clase**. Versiones, borradores, activación, historial, vista previa e impacto se reutilizan tal cual.
-- Los segmentos ganan `prefix`, `suffix`, `separator_before` (unión con el segmento anterior) y una fuente nueva, `SPECIFICATION_KIND`, con dos textos configurables: `standard_text` y `special_text`. Para no tocar la referencia SAP ni el código de diseño, **solo la descripción** puede usar estas piezas.
+- Los segmentos ganan `prefix`, `suffix`, `separator_before` (unión con el segmento anterior) y una fuente nueva, `SPECIFICATION_KIND`, con el texto de estándar configurable (`standard_text`); el especial lleva la letra de su ítem especial, la misma que cierra su referencia SAP (design D11). Para no tocar la referencia SAP ni el código de diseño, **solo la descripción** puede usar estas piezas.
 - Cada elemento guarda `description` y `description_format_id`. Se calcula al guardar la norma con las **mismas reglas de congelado** que la referencia SAP: elemento nuevo, valores, subtipo o ítem especial cambiados. Sin edición manual.
 - Límite de **40 caracteres**: la activación se rechaza si algún elemento del tipo pasaría de 40 con el borrador, y al guardar la norma un elemento que pase de 40 da 400.
 - Migración: crea `TRAFO` descripción v1 con la estructura del ejemplo y calcula la descripción de los 33 elementos.
 
 **project-admin**
 
-- Tarjeta «Descripción» en el detalle del tipo, junto a «Referencia SAP», que lleva a `/types/:id/description`. Es **la misma pantalla** que la de la referencia SAP con columnas propias: prefijo, sufijo, unión, y textos de estándar/especial. Muestra el contador `29/40`.
+- Tarjeta «Descripción» en el detalle del tipo, junto a «Referencia SAP», que lleva a `/types/:id/description`. Es **la misma pantalla** que la de la referencia SAP con columnas propias: prefijo, sufijo, unión y el texto de estándar. Muestra el contador `29/40`.
 
 **project-front**
 

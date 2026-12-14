@@ -62,7 +62,6 @@ export const SegmentEditor = ({
       fieldKey: null,
       literal: null,
       standardText: kindText ? 'ST' : null,
-      specialText: kindText ? 'SP' : null,
       ...(kindText ? { prefix: null, suffix: null } : {}),
     });
   };
@@ -222,14 +221,13 @@ export const SegmentEditor = ({
                           onChange={(event) => update(index, { standardText: event.target.value })}
                         />
                         <span className="text-gray-400">/</span>
-                        <Input
-                          aria-label={`Texto especial del segmento ${n}`}
-                          title="Texto si el elemento es especial"
-                          value={segment.specialText ?? ''}
-                          maxLength={10}
-                          placeholder="Especial"
-                          onChange={(event) => update(index, { specialText: event.target.value })}
-                        />
+                        <span
+                          data-testid={`special-letter-${n}`}
+                          className="whitespace-nowrap text-sm text-gray-500"
+                          title="Si el elemento es especial, va la letra del ítem especial elegido en la norma: la misma con la que termina su referencia SAP"
+                        >
+                          Letra del especial
+                        </span>
                       </div>
                     )}
                     {!['ELEMENT_FIELD', 'LITERAL', 'SPECIFICATION_KIND'].includes(segment.source) && (
