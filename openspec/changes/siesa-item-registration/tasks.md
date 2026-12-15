@@ -27,10 +27,10 @@
 
 ## 5. Pestaña ÍTEMS (project-front)
 
-- [ ] 5.1 `siesaApi` (RTK Query) con vista previa, matrícula y refresco, invalidando la vista previa; verificar con `tsc`
-- [ ] 5.2 Pestaña ÍTEMS en `ElementsDesignPage` con subpestañas (General habilitada, las demás «Próximamente») y el mensaje para diseño sin guardar; verificar en el navegador con un diseño guardado y uno nuevo
-- [ ] 5.3 Tarjeta por elemento: 6 campos con origen y problema marcado, insignia de estado, advertencias, errores 400 en su campo, Matricular con confirmación, «Actualizar estado» y «Reintentar»; verificar con pruebas de componentes para completo, con faltantes, cada estado, advertencias, error 400 y Siesa no disponible
-- [ ] 5.4 Verificar en el navegador contra el back local con la API simulada: diseño 29 (un elemento) y un diseño con tres elementos
+- [x] 5.1 `siesaApi` (RTK Query) con vista previa, matrícula y refresco, invalidando la vista previa; verificar con `tsc` (el cliente ya tenía 50 errores de tipos; ninguno en lo nuevo)
+- [x] 5.2 Pestaña ÍTEMS en `ElementsDesignPage` con subpestañas (General habilitada, las demás «Próximamente») y el mensaje para diseño sin guardar; verificar en el navegador con un diseño guardado y uno nuevo
+- [x] 5.3 Tarjeta por elemento: 6 campos con origen y problema marcado, insignia de estado, advertencias, errores 400 en su campo, Matricular con confirmación, «Actualizar estado» y «Reintentar»; verificar con pruebas de componentes (el cliente no tenía runner: se agregó Vitest + Testing Library) para completo, con faltantes, cada estado, advertencias, error 400 y Siesa no disponible
+- [x] 5.4 Verificar en el navegador contra el back local con la API simulada: diseño 29 (un elemento) y un diseño con tres elementos
 
 ## 6. Prueba real y cierre
 

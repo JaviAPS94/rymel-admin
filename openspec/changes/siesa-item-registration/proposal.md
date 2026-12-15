@@ -21,7 +21,7 @@ Hoy un diseño terminado no llega a Siesa desde Rymel: alguien tiene que crear e
 
 **project-front**
 
-- Pestaña nueva **ÍTEMS** en el diseño, junto a Diseño, Costos y Lista de materiales, con la subpestaña **General**: vista preliminar de lo que se matriculará por elemento, lo que falta, el estado en Siesa y el botón **Matricular**.
+- Pestaña nueva **ÍTEMS** en el diseño, entre Costos y Lista de materiales, con la subpestaña **General**: vista preliminar de lo que se matriculará por elemento, lo que falta, el estado en Siesa y el botón **Matricular**.
 
 Fuera de alcance: los planos Parámetros, Criterios y Descripciones técnicas (subpestañas siguientes), semielaborados y fantasmas, y modificar en Siesa un ítem que ya existe (`reemplaza = true`).
 

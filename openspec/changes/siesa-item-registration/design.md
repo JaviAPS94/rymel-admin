@@ -87,7 +87,7 @@ La bitácora (D3) solo agrega contexto: «enviado desde el diseño 28 por X el �
 Un código con la forma `DESIGN_<dígitos>` se trata como faltante («El diseño tiene un código provisional: genera su código de diseño»). Es un valor interno de diseños creados antes de las reglas de código y no es el indicativo de plano que espera Siesa.
 
 ### D8. Cliente: pestaña ÍTEMS
-- Cuarta entrada en `tabsElements` de `ElementsDesignPage` (`id: "items"`, «ÍTEMS»), con subpestañas internas: General habilitada; Parámetros, Criterios y Descripciones técnicas visibles pero deshabilitadas («Próximamente»), para mostrar el recorrido completo.
+- Entrada en `tabsElements` de `ElementsDesignPage` (`id: "items"`, «ÍTEMS»), entre COSTOS y LISTA DE MATERIALES (pedido de Alex, 2026-12-15), con subpestañas internas: General habilitada; Parámetros, Criterios y Descripciones técnicas visibles pero deshabilitadas («Próximamente»), para mostrar el recorrido completo.
 - Una tarjeta por elemento con los 6 campos en modo lectura, cada uno con su origen (Norma, Diseño, Tipo) y el problema marcado en el campo; una insignia con el estado; botón Matricular con confirmación («Se creará un registro real para Siesa»).
 - Diseño sin guardar: mensaje «Guarda el diseño para ver los ítems», sin llamadas.
 - RTK Query: `siesaApi` con `getGeneralPreview(designId)`, `registerGeneral({designId, elementId})` y `refreshGeneral(...)`, invalidando la vista previa tras matricular o refrescar.
