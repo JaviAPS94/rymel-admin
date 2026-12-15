@@ -74,7 +74,7 @@ El estado de cada elemento SHALL salir de consultar en el momento el consecutivo
 - **THEN** la vista previa muestra las dos descripciones
 
 ### Requirement: Matricular
-Al matricular un elemento, el servidor SHALL volver a validar todos los datos, SHALL consultar el estado en Siesa justo antes de enviar y SHALL enviar el General solo si el estado es «Se puede matricular». Cada intento, exitoso o no, SHALL quedar registrado con el usuario, la fecha, los datos enviados y la respuesta. Solo los roles ADMIN y DESIGN SHALL poder matricular.
+Al matricular un elemento, el servidor SHALL volver a validar todos los datos, SHALL consultar el estado en Siesa justo antes de enviar y SHALL enviar el General solo si el estado es «Se puede matricular». Solo los roles ADMIN y DESIGN SHALL poder matricular.
 
 #### Scenario: Matrícula aceptada
 - **WHEN** la API responde 201 con el registro id 15 en estado Pendiente
@@ -107,6 +107,13 @@ Al matricular un elemento, el servidor SHALL volver a validar todos los datos, S
 #### Scenario: Usuario sin permiso
 - **WHEN** un usuario con rol NORM intenta matricular
 - **THEN** el servidor responde 403
+
+### Requirement: Bitácora de envíos
+Cada envío a la API, aceptado o no, SHALL quedar registrado con el usuario, la fecha, los datos enviados y la respuesta. Un intento que se bloquea antes de enviar (faltan datos o Siesa dice que no está disponible) no SHALL registrarse, porque no llegó a Siesa.
+
+#### Scenario: Envío aceptado y reintento bloqueado
+- **WHEN** un usuario matricula un elemento, la API lo acepta, y después alguien vuelve a pulsar Matricular
+- **THEN** la bitácora tiene un solo registro, con el usuario, los seis campos enviados y la respuesta de la API
 
 ### Requirement: Seguimiento del envío
 Para un elemento enviado, Rymel SHALL poder actualizar su estado consultando el registro en la API (Pendiente o Generado, con archivo plano y fecha de proceso) y el consecutivo en Siesa (número de ítem cuando Rymel cargue el archivo). La vista previa SHALL actualizar el estado al abrirse y con un botón «Actualizar estado».

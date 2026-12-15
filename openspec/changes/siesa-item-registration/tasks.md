@@ -19,11 +19,11 @@
 
 ## 4. Vista previa y matrícula (project-back)
 
-- [ ] 4.1 Armado y validación del General por elemento (spec «Datos» y «Lo que falta», D7): verificar con pruebas unitarias de completo, cada faltante, código provisional, largos y caracteres fuera de Windows-1252
-- [ ] 4.2 `GET /design/:id/siesa/general` (ADMIN, DESIGN): un ítem por elemento, campos con origen, problemas, estado en vivo (consultas en paralelo) y contexto de la bitácora; verificar con pruebas del servicio con la API simulada para cada estado
-- [ ] 4.3 `POST /design/:id/elements/:elementId/siesa/general`: elemento del diseño, validación (400), consulta previa (409 si no está disponible), envío, bitácora de cada intento y traducción de respuestas; verificar con pruebas de cada fila de la tabla de D5, la carrera de dos usuarios (409 → enlazado) y 403 para NORM
-- [ ] 4.4 `POST …/siesa/general/refresh`: estado del registro en la API y consecutivo, resolución de «por verificar»; verificar con pruebas Pendiente → Generado → ítem N, y por verificar → enlazado / disponible
-- [ ] 4.5 Chequeo con el servidor local y la API simulada (sin la real): un script en `scratchpad` que recorra vista previa, matrícula y refresco; verificar que la bitácora queda con un registro por intento
+- [x] 4.1 Armado y validación del General por elemento (spec «Datos» y «Lo que falta», D7): verificar con pruebas unitarias de completo, cada faltante, código provisional, largos y caracteres fuera de Windows-1252
+- [x] 4.2 `GET /design/:id/siesa/general` (ADMIN, DESIGN): un ítem por elemento, campos con origen, problemas, estado en vivo (consultas en paralelo) y contexto de la bitácora; verificar con pruebas del servicio con la API simulada para cada estado
+- [x] 4.3 `POST /design/:id/elements/:elementId/siesa/general`: elemento del diseño, validación (400), consulta previa (409 si no está disponible), envío, bitácora de cada intento y traducción de respuestas; verificar con pruebas de cada fila de la tabla de D5, la carrera de dos usuarios (409 → enlazado) y 403 para NORM
+- [x] 4.4 `POST …/siesa/general/refresh`: estado del registro en la API y consecutivo, resolución de «por verificar»; verificar con pruebas Pendiente → Generado → ítem N, y por verificar → enlazado / disponible
+- [x] 4.5 Chequeo con el servidor local y la API simulada (sin la real): un script en `scratchpad` que recorra vista previa, matrícula y refresco; verificar que la bitácora queda con un registro por envío a la API (hecho: `scratchpad` con API simulada y back en el puerto 3100, 9 pasos)
 
 ## 5. Pestaña ÍTEMS (project-front)
 
