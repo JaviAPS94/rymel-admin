@@ -13,9 +13,9 @@
 
 ## 3. Cliente de la API de planos Siesa (project-back)
 
-- [ ] 3.1 Módulo `siesa` con el cliente HTTP (`SIESA_API_URL` en `.env` y `.env.example`, tiempos límite de D5): `consultarConsecutivo`, `registrarGeneralProductoTerminado`, `consultarGeneralProductoTerminado`; verificar con pruebas que simulan la API (sin llamar a la real)
-- [ ] 3.2 Interpretación de respuestas (D4 y D5): consecutivo 200 / 404 en sus tres variantes / 400 / 503 / red / texto no reconocido; POST 201 / 201 con advertencias / 400 / 409 otro tipo / 409 pendiente / tiempo agotado; verificar con una prueba por caso usando los textos reales de la guía y de `Rymel/pruebas-api-siesa/resultados-2026-12-13.json`
-- [ ] 3.3 Migración de la tabla `siesa_item_registration` (D3) con `down`; verificar con `migration:run`, revert (`npm run typeorm migration:revert -- -d ./src/config/typeorm.ts`) y `migration:run`
+- [x] 3.1 Módulo `siesa` con el cliente HTTP (`SIESA_API_URL` en `.env`, sin valor por defecto para no crear registros reales desde un entorno sin configurar; el back no tiene `.env.example`; tiempos límite de D5): `consultarConsecutivo`, `registrarGeneralProductoTerminado`, `consultarGeneralProductoTerminado`; verificar con pruebas que simulan la API (sin llamar a la real)
+- [x] 3.2 Interpretación de respuestas (D4 y D5): consecutivo 200 / 404 en sus tres variantes / 400 / 503 / red / texto no reconocido; POST 201 / 201 con advertencias / 400 / 409 otro tipo / 409 pendiente / tiempo agotado; verificar con una prueba por caso usando los textos reales de la guía y de `Rymel/pruebas-api-siesa/resultados-2026-12-13.json`
+- [x] 3.3 Migración de la tabla `siesa_item_registration` (D3) con `down`; verificar con `migration:run`, revert (`npm run typeorm migration:revert -- -d ./src/config/typeorm.ts`) y `migration:run`
 
 ## 4. Vista previa y matrícula (project-back)
 
