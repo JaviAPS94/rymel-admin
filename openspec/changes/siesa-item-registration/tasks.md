@@ -34,7 +34,7 @@
 
 ## 6. Prueba real y cierre
 
-- [ ] 6.1 Prueba de punta a punta contra la API real con un elemento de referencia PRUEBA: vista previa, matrícula, «Enviado, pendiente», refresco; verificar el registro con `GET /api/producto-terminado/general/{id}` y anotar la referencia
+- [x] 6.1 Prueba de punta a punta contra la API real (14-dic, por decisión de Alex con el elemento real 3051 del diseño 29, referencia `1-25-220-120-CV-CT-NTCA-CO-ST` → registro 11, Pendiente): vista previa, matrícula, «Enviado, pendiente», refresco; verificar el registro con `GET /api/producto-terminado/general/{id}` y anotar la referencia
 - [ ] 6.2 Avisar a Rymel las referencias de prueba usadas para que no se carguen en Siesa (y registrar el aviso en la tarea de Notion)
 - [ ] 6.3 Pedido a Harry del campo estructurado en el 404 del consecutivo y del horario del proceso de generación (Open Questions)
 
