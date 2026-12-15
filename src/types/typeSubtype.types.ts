@@ -4,7 +4,17 @@
  * la jerarquía de los diseños.
  */
 
-export interface ProductTypeAdminItem {
+/**
+ * Códigos de Siesa del tipo, para matricular sus productos (plano General del
+ * producto terminado). `null` = sin asignar.
+ */
+export interface SiesaCodes {
+  siesaInventoryType: string | null;
+  siesaInventoryUnit: string | null;
+  siesaSerialConfig: string | null;
+}
+
+export interface ProductTypeAdminItem extends SiesaCodes {
   id: number;
   name: string;
   code: string;
@@ -44,7 +54,7 @@ export interface CreateProductTypeDto {
   code: string;
 }
 
-export type UpdateProductTypeDto = Partial<CreateProductTypeDto>;
+export type UpdateProductTypeDto = Partial<CreateProductTypeDto> & Partial<SiesaCodes>;
 
 export interface CreateSubTypeDto {
   name: string;
