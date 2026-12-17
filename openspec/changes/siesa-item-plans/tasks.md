@@ -9,7 +9,7 @@
 
 ## 2. Parámetros (project-back)
 
-- [ ] 2.1 `siesa-constants.ts` con `UND` y `RCAL` (D7) y armado del plano Parámetros con sus filas y reglas (spec «Datos de Parámetros», «Reglas de la guía»); verificar con pruebas: elemento 3051, referencia > 40, carácter no permitido, sin General, ítem creado por fuera de Rymel
+- [x] 2.1 `siesa-constants.ts` con `UND` y `RCAL` (D7) y armado del plano Parámetros con sus filas y reglas (spec «Datos de Parámetros», «Reglas de la guía»); verificar con pruebas: elemento 3051, referencia > 40, carácter no permitido, sin General, ítem creado por fuera de Rymel
 
 ## 3. Catálogo de criterios (project-back)
 
