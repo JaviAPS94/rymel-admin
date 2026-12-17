@@ -23,8 +23,8 @@
 
 ## 5. Descripciones técnicas (project-back)
 
-- [ ] 5.1 `technical-descriptions.ts` con el mapeo de D9 (segmentos por `fieldKey`/`source`, norma, subtipo, conexión, país en mayúsculas) y los cinco provisionales; armado del plano con `codigoDescripcion = CV`; verificar con pruebas: elemento 3051 da Fases 1, Potencia 25, 220, 120, NTCA, CV, CT, COLOMBIA; segmento faltante bloquea un obligatorio; dato > 60; nombres exactos de Siesa
-- [ ] 5.2 Chequeo con el servidor local y la API simulada (como 4.5 del change anterior), recorriendo los tres planos: sin General bloqueado, General → Parámetros → Criterios → Descripciones técnicas, 409 enlazado, generado; verificar un registro por envío en la bitácora y borrar las filas de prueba
+- [x] 5.1 `technical-descriptions.ts` con el mapeo de D9 (segmentos por `fieldKey`/`source`, norma, subtipo, conexión, país en mayúsculas) y los cinco provisionales; armado del plano con `codigoDescripcion = CV`; verificar con pruebas: elemento 3051 da Fases 1, Potencia 25, 220, 120, NTCA, CV, CT, COLOMBIA; segmento faltante bloquea un obligatorio; dato > 60; nombres exactos de Siesa
+- [x] 5.2 Chequeo con el servidor local y la API simulada (como 4.5 del change anterior), recorriendo los tres planos: sin General bloqueado, General → Parámetros → Criterios → Descripciones técnicas, 409 enlazado, generado; verificar un registro por envío en la bitácora y borrar las filas de prueba
 
 ## 6. Criterios en el admin (project-admin)
 

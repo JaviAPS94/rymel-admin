@@ -71,7 +71,7 @@ Dos tablas nuevas:
 - `siesa_criterion_plan`: `id`, `type_id` (FK), `plan` nvarchar(3), `description` nvarchar(100), `position` int, `source` (`FIXED`, `ELEMENT_FIELD`, `SUBTYPE_CODE`), `fixed_major` nvarchar(4) nulo, `field_key` nvarchar(50) nulo, fechas. Único `(type_id, plan)`. CHECK: `FIXED` exige `fixed_major`; `ELEMENT_FIELD` exige `field_key`.
 - `siesa_criterion_equivalence`: `id`, `plan_id` (FK, borrado en cascada), `source_value` nvarchar(60), `major` nvarchar(4), fechas. Único `(plan_id, source_value)`.
 
-Borrado físico (no lógico): lo enviado queda en la bitácora con los criterios tal cual.
+Borrado físico (no lógico): lo enviado queda en la bitácora con los criterios tal cual. `plan` es palabra reservada de SQL Server: en SQL escrito a mano va como `[plan]` (TypeORM y las migraciones ya lo escapan).
 
 Endpoints solo ADMIN bajo `/type/:typeId/siesa-criteria`: listar (planes con sus equivalencias), crear, editar, borrar, reordenar planes; crear, editar y borrar equivalencias; y `GET …/:planId/values-in-use`, los valores distintos que tienen los elementos vigentes del tipo para el origen del plan, marcando cuáles no tienen equivalencia. `field_key` se valida contra las claves de los campos de los subtipos del tipo.
 
