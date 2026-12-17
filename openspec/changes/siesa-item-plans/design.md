@@ -103,6 +103,7 @@ No se envían los campos opcionales del ejemplo de Postman: serían datos falsos
 - `PlanItemCard`: tarjeta genérica de filas (D2) con estado, avisos, errores por fila, confirmación y botones; las subpestañas Parámetros, Criterios y Descripciones técnicas la usan con un `plan`. `GeneralItemCard` queda igual.
 - `siesaApi`: `getPlanPreview({designId, plan})`, `registerPlan`, `refreshPlan`, con etiquetas por diseño y plano. Matricular el General invalida también los otros planos (cambia el requisito).
 - Los valores provisionales se ven con una etiqueta «Provisional (guía)» y la confirmación lo advierte.
+- Las subpestañas se cargan al abrirse (`keepMounted={false}`) y la pestaña ÍTEMS se monta la primera vez que se abre: cada vista previa consulta Siesa, y antes se consultaba al abrir cualquier diseño. Matricular y actualizar reemplazan el ítem en la vista previa en el acto.
 
 ## Risks / Trade-offs
 

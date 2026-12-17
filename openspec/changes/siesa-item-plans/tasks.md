@@ -33,9 +33,9 @@
 
 ## 7. Subpestañas en el cliente (project-front)
 
-- [ ] 7.1 `siesaApi` con vista previa, matrícula y refresco por plano, invalidando los planos al matricular el General; verificar con `tsc` (sin errores nuevos)
-- [ ] 7.2 `PlanItemCard` genérica (D10) y subpestañas Parámetros, Criterios y Descripciones técnicas: filas con origen y provisionales, problemas, estado, «Matricula primero el General», confirmación (con aviso de provisionales), reenvío por verificar, resultado y advertencias; verificar con pruebas de componentes de cada estado
-- [ ] 7.3 Verificar en el navegador contra el back local con la API simulada: elemento sin General, y General → Parámetros → Criterios → Descripciones técnicas en el diseño 29
+- [x] 7.1 `siesaApi` con vista previa, matrícula y refresco por plano, invalidando los planos al matricular el General; verificar con `tsc` (sin errores nuevos)
+- [x] 7.2 `PlanItemCard` genérica (D10) y subpestañas Parámetros, Criterios y Descripciones técnicas: filas con origen y provisionales, problemas, estado, «Matricula primero el General», confirmación (con aviso de provisionales), reenvío por verificar, resultado y advertencias; verificar con pruebas de componentes de cada estado
+- [x] 7.3 Verificar en el navegador contra el back local con la API simulada: elemento sin General, y General → Parámetros → Criterios → Descripciones técnicas en el diseño 27 (el 29 ya tiene su General real, registro 11)
 
 ## 8. Prueba real y cierre
 
