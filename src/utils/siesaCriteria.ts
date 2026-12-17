@@ -35,16 +35,18 @@ export const GUIDE_PLANS: { plan: string; description: string }[] = [
 ];
 
 /** De dónde sale el mayor, en palabras: «Fijo: PM», «Fases», «Código del subtipo». */
-export const originOf = (plan: CriterionPlan, fieldLabel: (key: string) => string): string =>
-  plan.source === 'FIXED'
-    ? `Fijo: ${plan.fixedMajor}`
-    : plan.source === 'SUBTYPE_CODE'
-      ? 'Código del subtipo'
-      : fieldLabel(plan.fieldKey ?? '');
+export const originOf = (plan: CriterionPlan, fieldLabel: (key: string) => string): string => {
+  if (plan.source === 'FIXED') return `Fijo: ${plan.fixedMajor}`;
+  const source =
+    plan.source === 'SUBTYPE_CODE' ? 'Código del subtipo' : fieldLabel(plan.fieldKey ?? '');
+  return plan.directValue ? `${source} (valor directo)` : source;
+};
 
-/** Un plan que no es fijo y no tiene ninguna equivalencia no se puede calcular. */
+/** Un plan de equivalencias sin ninguna equivalencia no se puede calcular. */
 export const incompletePlans = (plans: CriterionPlan[]): CriterionPlan[] =>
-  plans.filter((plan) => plan.source !== 'FIXED' && plan.equivalences.length === 0);
+  plans.filter(
+    (plan) => plan.source !== 'FIXED' && !plan.directValue && plan.equivalences.length === 0,
+  );
 
 /** Errores por campo de un 400 del back (`errors: { campo: [mensajes] }`). */
 export const fieldErrorsOf = (error: unknown): Record<string, string> => {

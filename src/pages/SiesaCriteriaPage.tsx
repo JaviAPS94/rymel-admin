@@ -22,7 +22,10 @@ import { Layout } from '@components/Layout';
 import { Modal } from '@components/ui/Modal';
 import { Button } from '@components/ui/Button';
 import { CriterionPlanFormModal } from '@components/type-subtype/CriterionPlanFormModal';
-import { CriterionEquivalences } from '@components/type-subtype/CriterionEquivalences';
+import {
+  CriterionDirectValues,
+  CriterionEquivalences,
+} from '@components/type-subtype/CriterionEquivalences';
 import { useProductTypes } from '@hooks/useTypeSubtypes';
 import {
   useCriterionPlans,
@@ -112,6 +115,14 @@ export const SiesaCriteriaPage = () => {
                       <td>
                         {plan.source === 'FIXED' ? (
                           <span className="text-gray-400">—</span>
+                        ) : plan.directValue ? (
+                          <UIButton
+                            variant="ghost"
+                            onClick={() => setSelectedId(plan.id)}
+                            aria-label={`Valores del plan ${plan.plan}`}
+                          >
+                            Valor directo
+                          </UIButton>
                         ) : (
                           <UIButton
                             variant="ghost"
@@ -164,7 +175,12 @@ export const SiesaCriteriaPage = () => {
           )}
         </SectionCard>
 
-        {selected && <CriterionEquivalences key={selected.id} typeId={typeId} plan={selected} />}
+        {selected &&
+          (selected.directValue ? (
+            <CriterionDirectValues key={selected.id} typeId={typeId} plan={selected} />
+          ) : (
+            <CriterionEquivalences key={selected.id} typeId={typeId} plan={selected} />
+          ))}
       </Page>
 
       {editing !== undefined && (

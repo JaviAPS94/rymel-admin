@@ -31,8 +31,9 @@ vi.mock("@components/Layout", () => ({
 import { SiesaCriteriaPage } from "./SiesaCriteriaPage";
 
 const plan = (id: number, code: string, description: string, extra: object = {}) => ({
-  id, typeId: 1002, plan: code, description, position: id, source: "FIXED", fixedMajor: "PM", fieldKey: null, equivalences: [], ...extra,
+  id, typeId: 1002, plan: code, description, position: id, source: "FIXED", fixedMajor: "PM", fieldKey: null, directValue: false, equivalences: [], ...extra,
 });
+const SECONDARY = plan(3, "12", "Voltajes secundarios del TD", { source: "ELEMENT_FIELD", fixedMajor: null, fieldKey: "secondaryVoltage", directValue: true });
 const PHASES = plan(2, "09", "Número de fases del TD", {
   source: "ELEMENT_FIELD", fixedMajor: null, fieldKey: "phases",
   equivalences: [{ id: 7, planId: 2, sourceValue: "1", major: "1F" }],
@@ -84,7 +85,7 @@ describe("SiesaCriteriaPage: planes", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Agregar" }));
     await waitFor(() =>
       expect(mocks.createPlan).toHaveBeenCalledWith(1002, {
-        plan: "011", description: "Clasificación", source: "FIXED", fixedMajor: "TPI", fieldKey: null,
+        plan: "011", description: "Clasificación", source: "FIXED", fixedMajor: "TPI", fieldKey: null, directValue: false,
       }),
     );
   });
@@ -169,5 +170,39 @@ describe("SiesaCriteriaPage: equivalencias", () => {
     fireEvent.change(screen.getByLabelText("Mayor nuevo"), { target: { value: "2F" } });
     fireEvent.click(screen.getByRole("button", { name: "Agregar equivalencia" }));
     await waitFor(() => expect(mocks.createEquivalence).toHaveBeenCalledWith(1002, 2, { sourceValue: "2", major: "2F" }));
+  });
+});
+
+describe("SiesaCriteriaPage: valor directo", () => {
+  it("el plan se marca como valor directo y muestra lo que se enviaría con cada valor", async () => {
+    mocks.list.mockResolvedValue([plan(1, "01", "Clase de ítem"), SECONDARY]);
+    mocks.valuesInUse.mockResolvedValue([
+      { value: "120", elementCount: 2, major: "120" },
+      { value: "13200", elementCount: 1, major: null },
+    ]);
+    renderPage();
+    expect((await screen.findByTestId("plan-row-12")).textContent).toContain("(valor directo)");
+    fireEvent.click(screen.getByRole("button", { name: "Valores del plan 12" }));
+    expect((await screen.findByTestId("direct-120")).textContent).toContain("120");
+    expect(within(screen.getByTestId("direct-13200")).getByText("No cabe en 4 caracteres")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Agregar equivalencia" })).toBeNull();
+  });
+
+  it("crear un plan de campo con valor directo lo manda al servidor", async () => {
+    mocks.createPlan.mockResolvedValue({});
+    const dialog = await openNew();
+    fireEvent.change(input(dialog, "Plan(?! de la guía)"), { target: { value: "12" } });
+    fireEvent.change(input(dialog, "Descripción"), { target: { value: "Voltajes secundarios" } });
+    fireEvent.click(within(dialog).getByRole("combobox", { name: "De dónde sale el mayor" }));
+    fireEvent.click(screen.getByRole("option", { name: "Campo del elemento" }));
+    fireEvent.click(within(dialog).getByRole("combobox", { name: "Campo del elemento" }));
+    fireEvent.click(screen.getByRole("option", { name: "Voltaje Primario [V]" }));
+    fireEvent.click(within(dialog).getByLabelText(/^Valor directo/));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Agregar" }));
+    await waitFor(() =>
+      expect(mocks.createPlan).toHaveBeenCalledWith(1002, {
+        plan: "12", description: "Voltajes secundarios", source: "ELEMENT_FIELD", fixedMajor: null, fieldKey: "primaryVoltage", directValue: true,
+      }),
+    );
   });
 });

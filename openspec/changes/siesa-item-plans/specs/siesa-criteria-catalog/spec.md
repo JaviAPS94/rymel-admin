@@ -32,6 +32,21 @@ Un plan que toma su mayor de un campo o del código del subtipo SHALL tener una 
 - **WHEN** un ADMIN abre las equivalencias del plan 10 (potencia)
 - **THEN** ve los valores de potencia que usan los elementos del tipo y cuáles todavía no tienen equivalencia
 
+### Requirement: Valor directo
+Un plan que toma su mayor de un campo del elemento o del código del subtipo SHALL poder marcarse como de valor directo: el valor se envía tal cual como mayor, sin tabla de equivalencias, para valores dinámicos como el voltaje. El valor SHALL cumplir las reglas del mayor (1 a 4 caracteres, sin espacios, Windows-1252); si no, el plan queda incompleto para ese elemento. Un plan fijo no SHALL ser de valor directo, y un plan de valor directo no SHALL tener equivalencias.
+
+#### Scenario: Voltaje secundario directo
+- **WHEN** el plan 12 toma el voltaje secundario como valor directo y el elemento tiene 120
+- **THEN** el criterio enviado es `{"plan":"12","mayor":"120"}`
+
+#### Scenario: Valor que no cabe
+- **WHEN** el plan de valor directo toma un voltaje de 13200
+- **THEN** el plan aparece marcado con «El valor 13200 no se puede enviar como mayor: tiene 5 caracteres y el mayor admite 4»
+
+#### Scenario: Pasar a valor directo
+- **WHEN** un ADMIN marca como valor directo un plan que tenía equivalencias
+- **THEN** sus equivalencias se borran y ya no se pueden agregar
+
 ### Requirement: Administración
 Solo un ADMIN SHALL poder crear, editar, ordenar y borrar planes y equivalencias, desde el detalle del tipo en el admin. Los demás roles SHALL poder leerlos solo a través de la vista previa del plano Criterios.
 

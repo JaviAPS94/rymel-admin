@@ -222,3 +222,72 @@ export const CriterionEquivalences = ({
     </SectionCard>
   );
 };
+
+/**
+ * Plan de valor directo: no hay equivalencias. Muestra los valores que usan
+ * los elementos del tipo y si se pueden enviar tal cual (1 a 4 caracteres,
+ * sin espacios).
+ */
+export const CriterionDirectValues = ({
+  typeId,
+  plan,
+}: {
+  typeId: number;
+  plan: CriterionPlan;
+}) => {
+  const { data: inUse = [], isLoading } = useValuesInUse(typeId, plan.id);
+  const invalid = inUse.filter((value) => !value.major);
+  return (
+    <SectionCard
+      title={`Valores del plan ${plan.plan}`}
+      description="Valor directo: cada valor de los elementos se envía a Siesa tal cual, sin equivalencias."
+    >
+      {invalid.length > 0 && (
+        <div className="mb-3">
+          <Notice tone="warning">
+            {invalid.length} valores en uso no se pueden enviar tal cual (deben tener de 1 a 4
+            caracteres, sin espacios).
+          </Notice>
+        </div>
+      )}
+      <TableCard aria-label={`Valores del plan ${plan.plan}`}>
+        <table className="rm-table">
+          <thead>
+            <tr>
+              <th>Valor</th>
+              <th>Elementos</th>
+              <th>Se envía</th>
+            </tr>
+          </thead>
+          <tbody>
+            {isLoading ? (
+              <tr>
+                <td colSpan={3}>Cargando…</td>
+              </tr>
+            ) : inUse.length === 0 ? (
+              <tr>
+                <td colSpan={3} className="text-gray-600">
+                  Ningún elemento del tipo tiene un valor para este plan.
+                </td>
+              </tr>
+            ) : (
+              inUse.map((value) => (
+                <tr key={value.value} data-testid={`direct-${value.value}`}>
+                  <td className="font-mono">{value.value}</td>
+                  <td className="text-gray-600">{value.elementCount}</td>
+                  <td>
+                    {value.major ? (
+                      <span className="font-mono">{value.major}</span>
+                    ) : (
+                      <Badge tone="warning">No cabe en 4 caracteres</Badge>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </TableCard>
+    </SectionCard>
+  );
+};

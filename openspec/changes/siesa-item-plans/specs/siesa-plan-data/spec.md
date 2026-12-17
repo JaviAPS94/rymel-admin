@@ -14,7 +14,7 @@ El plano Parámetros SHALL enviar `referencia` (la referencia SAP del elemento),
 - **THEN** se envía `{"referencia":"1-25-220-120-CV-CT-NTCA-CO-ST","unidadVenta":"UND","bodegaAsignacion":"RCAL"}`
 
 ### Requirement: Datos de Criterios
-El plano Criterios SHALL enviar la referencia SAP y un criterio por cada plan configurado en el tipo del elemento, en su orden. El mayor de cada plan SHALL ser el fijo del plan, o el valor del campo del elemento o del código del subtipo convertido con la tabla de equivalencias del plan.
+El plano Criterios SHALL enviar la referencia SAP y un criterio por cada plan configurado en el tipo del elemento, en su orden. El mayor de cada plan SHALL ser el fijo del plan, o el valor del campo del elemento o del código del subtipo, convertido con la tabla de equivalencias del plan o tal cual si el plan es de valor directo.
 
 #### Scenario: Mayor calculado
 - **WHEN** el plan 09 toma el campo fases con la equivalencia 1 → 1F y el elemento tiene 1 fase

@@ -20,6 +20,8 @@ export interface CriterionPlan {
   source: CriterionSource;
   fixedMajor: string | null;
   fieldKey: string | null;
+  /** Envía el valor del elemento tal cual, sin equivalencias. */
+  directValue: boolean;
   equivalences: CriterionEquivalence[];
 }
 
@@ -29,6 +31,7 @@ export interface CriterionPlanInput {
   source: CriterionSource;
   fixedMajor: string | null;
   fieldKey: string | null;
+  directValue: boolean;
 }
 
 export interface TypeField {

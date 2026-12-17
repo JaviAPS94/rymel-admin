@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Field, Input, Notice, Select } from '@rymel/ui';
+import { Checkbox, Field, Input, Notice, Select } from '@rymel/ui';
 import { Button } from '@components/ui/Button';
 import { Modal } from '@components/ui/Modal';
 import { useCreatePlan, useTypeFields, useUpdatePlan } from '@hooks/useSiesaCriteria';
@@ -33,6 +33,7 @@ export const CriterionPlanFormModal = ({
   const [source, setSource] = useState<CriterionSource>(plan?.source ?? 'FIXED');
   const [fixedMajor, setFixedMajor] = useState(plan?.fixedMajor ?? '');
   const [fieldKey, setFieldKey] = useState<string | null>(plan?.fieldKey ?? null);
+  const [directValue, setDirectValue] = useState(plan?.directValue ?? false);
   const [submitted, setSubmitted] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
 
@@ -45,7 +46,9 @@ export const CriterionPlanFormModal = ({
   const shown = (key: string) => serverErrors[key] ?? (submitted ? errors[key] : undefined);
   const sourceChanges =
     !!plan &&
-    (plan.source !== source || (source === 'ELEMENT_FIELD' && plan.fieldKey !== fieldKey));
+    (plan.source !== source ||
+      (source === 'ELEMENT_FIELD' && plan.fieldKey !== fieldKey) ||
+      (source !== 'FIXED' && directValue && !plan.directValue));
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -58,6 +61,7 @@ export const CriterionPlanFormModal = ({
       source,
       fixedMajor: source === 'FIXED' ? fixedMajor.trim() : null,
       fieldKey: source === 'ELEMENT_FIELD' ? fieldKey : null,
+      directValue: source !== 'FIXED' && directValue,
     };
     const options = {
       onSuccess: onClose,
@@ -159,9 +163,18 @@ export const CriterionPlanFormModal = ({
           </Field>
         )}
         {source !== 'FIXED' && (
-          <p className="text-sm text-gray-600">
-            Cada valor se convierte en el mayor con una equivalencia que se agrega en el plan.
-          </p>
+          <div className="space-y-1">
+            <Checkbox
+              label="Valor directo: enviar el valor tal cual, sin equivalencias"
+              checked={directValue}
+              onCheckedChange={setDirectValue}
+            />
+            <p className="text-sm text-gray-600">
+              {directValue
+                ? 'Para valores dinámicos (por ejemplo, el voltaje). El valor debe tener de 1 a 4 caracteres, sin espacios.'
+                : 'Cada valor se convierte en el mayor con una equivalencia que se agrega en el plan.'}
+            </p>
+          </div>
         )}
         {sourceChanges && plan!.equivalences.length > 0 && (
           <Notice tone="warning">

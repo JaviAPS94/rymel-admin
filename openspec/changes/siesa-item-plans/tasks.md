@@ -17,6 +17,7 @@
 - [x] 3.2 Entidades, DTOs y validaciones (plan ≤ 3 sin tilde ni espacios, único por tipo; fijo exige mayor; campo exige `field_key` existente en el tipo; mayor 1–4 Windows-1252 sin espacios; valor único por plan); verificar con pruebas de cada regla
 - [x] 3.3 Endpoints admin bajo `/type/:typeId/siesa-criteria` (listar, crear, editar, borrar, reordenar, equivalencias, `values-in-use`), solo ADMIN; verificar con pruebas de servicio y de roles
 - [x] 3.4 Datos iniciales del Transformador con los planes y mayores de la guía (ejemplo 10.5, catálogo 9.4) en una migración que solo inserta si el tipo no tiene planes; verificar con `migration:run`, revert y `migration:run`, y la cobertura de los valores en uso
+- [x] 3.5 Valor directo en los planes de criterios (columna `direct_value`, migración `1789700000000` que pasa el plan 12 a directo; servicio, plano Criterios y admin); verificar con pruebas del catálogo, del plano y de la pantalla, migración run/revert/run y el plan 12 del 3051 = 120
 
 ## 4. Criterios (project-back)
 
