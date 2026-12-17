@@ -41,6 +41,7 @@
 ## 8. Prueba real y cierre
 
 - [ ] 8.1 Con planes y equivalencias confirmados por Rymel cargados en el admin: matricular Parámetros, Criterios y Descripciones técnicas del elemento 3051 (General = registro 11) contra la API real; verificar cada registro con `GET {ruta}/{id}` y anotar el texto real del 409 de un plano pendiente (D6)
+  - 2026-12-16, con los datos de la guía: Parámetros (registro 8) y Descripciones técnicas (registro 6, con los 5 provisionales) del elemento 3051, verificados con `GET`; Criterios bloqueado por falta de equivalencias (08 CV, 12 120). 409 real de plano pendiente: «Ya existe un plano de Parámetros pendiente (id 8)…», reconocido por D6. Falta Criterios cuando Rymel confirme las equivalencias.
 - [ ] 8.2 Avisar a Rymel los registros creados (y que la descripción técnica lleva valores provisionales), y registrar el aviso en la tarea de Notion
 - [ ] 8.3 Pedido a Harry: consulta por referencia y plano, y corrección del ejemplo 10.6
 

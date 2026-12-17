@@ -125,5 +125,5 @@ No se envían los campos opcionales del ejemplo de Postman: serían datos falsos
 - Planes de criterios que aplican al Transformador y valores de mayor de cada uno (Rymel). Se cargan desde el admin; no cambia el código.
 - Qué va en «Transforamdor tipo», «GrupoConexion» y «Pais», y las unidades de Potencia y tensiones (Rymel o Harry). Cambia solo la lista de D9.
 - Valores reales de Liquido aislante, Familia, Descripción Familia, Unid/Equivalente y Derivaciones por elemento (Rymel). Mientras tanto, provisionales.
-- Texto exacto del 409 de Parámetros, Criterios y Descripciones técnicas (prueba real).
+- ~~Texto exacto del 409 de los otros planos~~: confirmado el 2026-12-16 con Parámetros («Ya existe un plano de Parámetros pendiente (id 8)…»); D6 lo reconoce.
 - Pedido a Harry: consulta por referencia y plano; corregir el ejemplo 10.6 (valores cruzados).
