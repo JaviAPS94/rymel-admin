@@ -13,9 +13,9 @@
 
 ## 3. Catálogo de criterios (project-back)
 
-- [ ] 3.1 Respaldo con `respaldo-bdd` y migración de `siesa_criterion_plan` y `siesa_criterion_equivalence` (D8) con `down`; verificar con `migration:run`, revert (`npm run typeorm migration:revert -- -d ./src/config/typeorm.ts`) y `migration:run`
-- [ ] 3.2 Entidades, DTOs y validaciones (plan ≤ 3 sin tilde ni espacios, único por tipo; fijo exige mayor; campo exige `field_key` existente en el tipo; mayor 1–4 Windows-1252 sin espacios; valor único por plan); verificar con pruebas de cada regla
-- [ ] 3.3 Endpoints admin bajo `/type/:typeId/siesa-criteria` (listar, crear, editar, borrar, reordenar, equivalencias, `values-in-use`), solo ADMIN; verificar con pruebas de servicio y de roles
+- [x] 3.1 Respaldo con `respaldo-bdd` y migración de `siesa_criterion_plan` y `siesa_criterion_equivalence` (D8) con `down`; verificar con `migration:run`, revert (`npm run typeorm migration:revert -- -d ./src/config/typeorm.ts`) y `migration:run`
+- [x] 3.2 Entidades, DTOs y validaciones (plan ≤ 3 sin tilde ni espacios, único por tipo; fijo exige mayor; campo exige `field_key` existente en el tipo; mayor 1–4 Windows-1252 sin espacios; valor único por plan); verificar con pruebas de cada regla
+- [x] 3.3 Endpoints admin bajo `/type/:typeId/siesa-criteria` (listar, crear, editar, borrar, reordenar, equivalencias, `values-in-use`), solo ADMIN; verificar con pruebas de servicio y de roles
 
 ## 4. Criterios (project-back)
 
