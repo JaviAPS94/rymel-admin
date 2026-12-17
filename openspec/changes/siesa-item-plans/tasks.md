@@ -19,7 +19,7 @@
 
 ## 4. Criterios (project-back)
 
-- [ ] 4.1 Armado del plano Criterios: planes del tipo en orden, mayor fijo o por equivalencia, filas con origen («Fases: 1 → 1F»), problemas (tipo sin planes, valor sin equivalencia, origen vacío); verificar con pruebas de cada caso y del cuerpo enviado (plan como texto con ceros)
+- [x] 4.1 Armado del plano Criterios: planes del tipo en orden, mayor fijo o por equivalencia, filas con origen («Fases: 1 → 1F»), problemas (tipo sin planes, valor sin equivalencia, origen vacío); verificar con pruebas de cada caso y del cuerpo enviado (plan como texto con ceros)
 
 ## 5. Descripciones técnicas (project-back)
 
