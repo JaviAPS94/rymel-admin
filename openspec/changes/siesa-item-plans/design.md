@@ -77,8 +77,7 @@ Endpoints solo ADMIN bajo `/type/:typeId/siesa-criteria`: listar (planes con sus
 
 **Sin equivalencia implícita:** un valor sin fila en la tabla no se envía tal cual aunque quepa en 4 caracteres (240 necesita su fila 240 → 240). Así un valor nuevo nunca llega a Siesa sin que alguien lo revise; la pantalla de equivalencias permite cargar los valores en uso rápido.
 
-**Datos iniciales:** la migración no siembra planes. Los planes y mayores reales del Transformador los da Rymel y se cargan desde el admin (Open Questions).
-- *Descartado: sembrar el ejemplo de la guía (01 PM, 02 TD, …).* No sabemos si esos mayores existen en Siesa para cada transformador.
+**Datos iniciales:** la migración `1789600000000-siesa-criteria-seed` carga en el Transformador los planes y mayores del ejemplo 10.5 de la guía, con las descripciones del catálogo 9.4: 01 fijo PM, 02 fijo TD, 08 código del subtipo (AU → AU), 09 fases (1 → 1F) y 12 voltaje secundario (240 → 240). Solo inserta si el tipo no tiene planes, para no pisar lo cargado desde el admin. Es una migración y no un *seeder* porque el *seeder* del proyecto borra y vuelve a insertar: correrlo de nuevo perdería lo editado en el admin. Las demás equivalencias y los planes 10, 11, 40 y 41 (sin valores en la guía) se completan desde el admin con lo que confirme Rymel (pedido de Alex, 2026-12-16).
 
 ### D9. Descripciones técnicas: mapeo en un solo lugar
 Una lista declarativa en `technical-descriptions.ts`: por cada campo de Siesa, su nombre exacto (con la ortografía de Siesa, incluido «Transforamdor tipo»), si es obligatorio y su origen:
