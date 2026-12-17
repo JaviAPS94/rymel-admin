@@ -28,8 +28,8 @@
 
 ## 6. Criterios en el admin (project-admin)
 
-- [ ] 6.1 Servicio y tipos del catálogo de criterios; verificar con `tsc -b`
-- [ ] 6.2 Tarjeta **Criterios de Siesa** en `TypeDetailPage` (planes, origen del mayor, aviso de planes incompletos) y página de configuración: planes (crear, editar, ordenar, borrar, ayuda del catálogo 9.4) y equivalencias con los valores en uso; verificar con pruebas de la tarjeta y de los formularios (errores del servidor por campo)
+- [x] 6.1 Servicio y tipos del catálogo de criterios; verificar con `tsc -b`
+- [x] 6.2 Tarjeta **Criterios de Siesa** en `TypeDetailPage` (planes, origen del mayor, aviso de planes incompletos) y página de configuración: planes (crear, editar, ordenar, borrar, ayuda del catálogo 9.4) y equivalencias con los valores en uso; verificar con pruebas de la tarjeta y de los formularios (errores del servidor por campo)
 
 ## 7. Subpestañas en el cliente (project-front)
 
