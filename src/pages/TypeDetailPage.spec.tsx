@@ -10,7 +10,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Route, Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
-import { conflict, loadDefaults, sub } from "./typeSubtype.fixtures";
+import { conflict, loadDefaults, sub, TRAFO } from "./typeSubtype.fixtures";
 import { D1, format, loadSapReferenceDefaults, V1 } from "./elementFormat.fixtures";
 
 const mocks = vi.hoisted(() => ({
@@ -326,5 +326,92 @@ describe("TypeDetailPage: borrar y restaurar", () => {
     expect(within(card).queryByText(/borrador/)).toBeNull();
     expect(sapMocks.list).toHaveBeenCalledWith(1002, "DESCRIPTION");
     within(card).getByRole("button", { name: "Configurar descripción" });
+  });
+});
+
+describe("TypeDetailPage: códigos de Siesa", () => {
+  const siesaCard = () => screen.getByText("Siesa").closest("section") as HTMLElement;
+  const openForm = async () => {
+    renderPage();
+    await loaded();
+    fireEvent.click(within(siesaCard()).getByRole("button", { name: "Editar códigos de Siesa" }));
+    return screen.getByRole("dialog");
+  };
+  const input = (dialog: HTMLElement, label: string) =>
+    within(dialog).getByLabelText(new RegExp(`^${label}`)) as HTMLInputElement;
+
+  it("muestra los tres códigos del tipo sin aviso cuando están completos", async () => {
+    renderPage();
+    await loaded();
+
+    const card = siesaCard();
+    expect(within(card).getByTestId("siesa-siesaInventoryType").textContent).toBe("INV1430");
+    expect(within(card).getByTestId("siesa-siesaInventoryUnit").textContent).toBe("UND");
+    expect(within(card).getByTestId("siesa-siesaSerialConfig").textContent).toBe("1");
+    expect(within(card).queryByText(/no se puede matricular/)).toBeNull();
+  });
+
+  it("avisa qué falta cuando el tipo no tiene todos sus códigos", async () => {
+    mocks.getTypes.mockResolvedValue([{ ...TRAFO, siesaInventoryType: null, siesaSerialConfig: null }]);
+    renderPage();
+    await loaded();
+
+    const card = siesaCard();
+    expect(within(card).getAllByText("Sin asignar")).toHaveLength(2);
+    expect(
+      within(card).getByText(
+        "Sin estos códigos no se puede matricular en Siesa. Falta: Tipo de inventario, Configuración de serial.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("guarda los códigos; vacío se manda como null", async () => {
+    mocks.updateType.mockResolvedValue(undefined);
+    const dialog = await openForm();
+
+    fireEvent.change(input(dialog, "Configuración de serial"), { target: { value: "10" } });
+    fireEvent.change(input(dialog, "Unidad de inventario"), { target: { value: "  " } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() =>
+      expect(mocks.updateType).toHaveBeenCalledWith(1002, {
+        siesaInventoryType: "INV1430",
+        siesaInventoryUnit: null,
+        siesaSerialConfig: "10",
+      }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("no deja guardar un código con espacios o demasiado largo", async () => {
+    const dialog = await openForm();
+
+    fireEvent.change(input(dialog, "Tipo de inventario"), { target: { value: "INV 1430" } });
+    fireEvent.change(input(dialog, "Unidad de inventario"), { target: { value: "UNIDA" } });
+
+    expect(within(dialog).getByText("Solo letras sin tilde y números, sin espacios")).toBeTruthy();
+    expect(within(dialog).getByText("Máximo 4 caracteres")).toBeTruthy();
+    expect(
+      (within(dialog).getByRole("button", { name: "Guardar" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(mocks.updateType).not.toHaveBeenCalled();
+  });
+
+  it("muestra el error del servidor junto a su campo", async () => {
+    mocks.updateType.mockRejectedValue({
+      response: {
+        status: 400,
+        data: {
+          message: "Validation failed",
+          errors: { siesaInventoryType: ["Tipo de inventario: máximo 14 caracteres"] },
+        },
+      },
+    });
+    const dialog = await openForm();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Guardar" }));
+
+    expect(await within(dialog).findByText("Tipo de inventario: máximo 14 caracteres")).toBeTruthy();
+    expect(screen.getByRole("dialog")).toBeTruthy();
   });
 });

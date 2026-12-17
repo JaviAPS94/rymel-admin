@@ -8,9 +8,24 @@ export const productType = (
   code: string,
   subTypeCount: number,
   deletedAt: string | null = null,
-): ProductTypeAdminItem => ({ id, name, code, subTypeCount, deletedAt });
+): ProductTypeAdminItem => ({
+  id,
+  name,
+  code,
+  subTypeCount,
+  deletedAt,
+  siesaInventoryType: null,
+  siesaInventoryUnit: null,
+  siesaSerialConfig: null,
+});
 
-export const TRAFO = productType(1002, "Transformador", "TRAFO", 6);
+/** Transformador con los códigos de Siesa de la migración (INV1430, UND, 1). */
+export const TRAFO: ProductTypeAdminItem = {
+  ...productType(1002, "Transformador", "TRAFO", 6),
+  siesaInventoryType: "INV1430",
+  siesaInventoryUnit: "UND",
+  siesaSerialConfig: "1",
+};
 export const REACTOR = productType(2000, "Reactor", "RE", 1);
 
 export const sub = (
