@@ -29,6 +29,7 @@ import { Layout } from '@components/Layout';
 import { ElementFormatCard } from '@components/element-format/ElementFormatCard';
 import { ProductTypeFormModal } from '@components/type-subtype/ProductTypeFormModal';
 import { SiesaCodesCard } from '@components/type-subtype/SiesaCodesCard';
+import { SiesaCriteriaCard } from '@components/type-subtype/SiesaCriteriaCard';
 import { SubTypeFormModal } from '@components/type-subtype/SubTypeFormModal';
 import {
   CatalogChangeDialog,
@@ -179,6 +180,7 @@ export const TypeDetailPage = () => {
             <ElementFormatCard typeId={type.id} kind="SAP_REFERENCE" />
             <ElementFormatCard typeId={type.id} kind="DESCRIPTION" />
             <SiesaCodesCard type={type} />
+            <SiesaCriteriaCard typeId={type.id} />
           </>
         )}
 

@@ -42,6 +42,9 @@ const sapMocks = vi.hoisted(() => ({
 
 vi.mock("@services/typeSubtypeService", () => ({ typeSubtypeService: mocks }));
 vi.mock("@services/elementFormatService", () => ({ elementFormatService: sapMocks }));
+
+const criteriaMocks = vi.hoisted(() => ({ list: vi.fn(), fields: vi.fn() }));
+vi.mock("@services/siesaCriteriaService", () => ({ siesaCriteriaService: criteriaMocks }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@components/Layout", () => ({
   Layout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -89,6 +92,8 @@ const openNewSubtype = async () => {
 beforeEach(() => {
   loadDefaults(mocks);
   loadSapReferenceDefaults(sapMocks);
+  criteriaMocks.list.mockResolvedValue([]);
+  criteriaMocks.fields.mockResolvedValue([{ key: "phases", label: "Fases" }]);
 });
 
 describe("TypeDetailPage: subtipos del tipo", () => {
@@ -413,5 +418,32 @@ describe("TypeDetailPage: códigos de Siesa", () => {
 
     expect(await within(dialog).findByText("Tipo de inventario: máximo 14 caracteres")).toBeTruthy();
     expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+});
+
+describe("TypeDetailPage: criterios de Siesa", () => {
+  const criteriaCard = () => screen.getByText("Criterios de Siesa").closest("section") as HTMLElement;
+  const plan = (id: number, code: string, description: string, extra: object = {}) => ({
+    id, typeId: 1002, plan: code, description, position: id, source: "FIXED", fixedMajor: "PM", fieldKey: null, equivalences: [], ...extra,
+  });
+
+  it("sin planes avisa que no se puede matricular Criterios", async () => {
+    renderPage();
+    await loaded();
+    expect(await within(criteriaCard()).findByText(/Sin criterios no se puede matricular/)).toBeTruthy();
+  });
+
+  it("lista los planes con su origen y avisa de los que no tienen equivalencias", async () => {
+    criteriaMocks.list.mockResolvedValue([
+      plan(1, "01", "Clase de ítem"),
+      plan(2, "09", "Número de fases del TD", { source: "ELEMENT_FIELD", fixedMajor: null, fieldKey: "phases" }),
+    ]);
+    renderPage();
+    await loaded();
+    const card = criteriaCard();
+    expect((await within(card).findByTestId("criterion-01")).textContent).toContain("Fijo: PM");
+    expect(within(card).getByTestId("criterion-09").textContent).toContain("Fases");
+    expect(within(card).getByText(/Sin equivalencias: 09/)).toBeTruthy();
+    within(card).getByRole("button", { name: "Configurar criterios de Siesa" });
   });
 });

@@ -18,6 +18,7 @@ import { SemiFinishedListPage } from "@pages/SemiFinishedListPage";
 import { TypeListPage } from "@pages/TypeListPage";
 import { TypeDetailPage } from "@pages/TypeDetailPage";
 import { ElementFormatPage } from "@pages/ElementFormatPage";
+import { SiesaCriteriaPage } from "@pages/SiesaCriteriaPage";
 import { ProtectedRoute } from "@components/ProtectedRoute";
 import { useAuthStore } from "@store/authStore";
 import { Role } from "@/types/user.types";
@@ -119,6 +120,12 @@ const App = () => {
         <Route path="/types/:id/description">
           <ProtectedRoute roles={[Role.ADMIN]}>
             <ElementFormatPage kind="DESCRIPTION" />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/types/:id/siesa-criteria">
+          <ProtectedRoute roles={[Role.ADMIN]}>
+            <SiesaCriteriaPage />
           </ProtectedRoute>
         </Route>
 
