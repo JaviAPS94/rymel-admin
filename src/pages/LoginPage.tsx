@@ -31,7 +31,7 @@ export const LoginPage = () => (
               Panel de control administrativo
             </h1>
             <p className="max-w-md text-lg leading-relaxed text-white/80">
-              Catálogos, plantillas, fórmulas y usuarios de la plataforma Rymel.
+              Especificaciones técnicas, diseño, listas de materiales y usuarios de la plataforma Rymel.
             </p>
           </div>
 

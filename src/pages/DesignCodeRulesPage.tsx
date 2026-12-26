@@ -55,9 +55,9 @@ export const DesignCodeRulesPage = () => {
   return (
     <Layout bare>
       <PageHeader
-        eyebrow="Administración"
+        eyebrow="Diseño"
         title="Reglas de código"
-        description="Las tablas que alimentan la generación automática del código de diseño. Qué segmento de la referencia SAP es cada dato se configura en la referencia SAP de cada tipo (Catálogos → Tipos y subtipos)."
+        description="Las tablas que alimentan la generación automática del código de diseño. Qué segmento de la referencia SAP es cada dato se configura en la referencia SAP de cada tipo (Especificaciones técnicas → Tipos y subtipos)."
       />
 
       <Page>

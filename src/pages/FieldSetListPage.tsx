@@ -130,7 +130,7 @@ export const FieldSetListPage = () => {
   return (
     <Layout bare>
       <PageHeader
-        eyebrow="Catálogos"
+        eyebrow="Especificaciones técnicas"
         title="Campos del elemento"
         description={
           <>

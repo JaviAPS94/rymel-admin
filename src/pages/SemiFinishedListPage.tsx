@@ -93,7 +93,7 @@ export const SemiFinishedListPage = () => {
   return (
     <Layout bare>
       <PageHeader
-        eyebrow="Catálogos"
+        eyebrow="Listas de materiales"
         title="Semielaborados"
         description={
           <>

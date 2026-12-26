@@ -22,7 +22,7 @@ export const DashboardPage = () => {
       <PageHeader
         eyebrow="Rymel Admin"
         title={name ? `Hola, ${name}` : "Panel de administración"}
-        description="Catálogos, plantillas, fórmulas y usuarios de la plataforma."
+        description="Especificaciones técnicas, diseño, listas de materiales y usuarios de la plataforma."
       />
 
       <Page>

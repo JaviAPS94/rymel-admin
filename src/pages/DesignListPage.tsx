@@ -56,7 +56,7 @@ export const DesignListPage = () => {
   return (
     <Layout bare>
       <PageHeader
-        eyebrow="Administración"
+        eyebrow="Diseño"
         title="Diseños"
         description={
           designs.data ? (

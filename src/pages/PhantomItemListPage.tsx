@@ -165,7 +165,7 @@ export const PhantomItemListPage = () => {
   return (
     <Layout bare>
       <PageHeader
-        eyebrow="Catálogos"
+        eyebrow="Listas de materiales"
         title="Fantasmas"
         description={
           <>
