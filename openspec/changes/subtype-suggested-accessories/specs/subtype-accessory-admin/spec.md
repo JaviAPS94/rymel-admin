@@ -37,7 +37,7 @@ La lista SHALL permitir cambiar la cantidad y el semielaborado de cada fila, sub
 - **THEN** la lista de `CVTC` suma los accesorios de `CV` que no tenía, y falta guardar
 
 ### Requirement: Cambios pendientes a la vista
-Los cambios de cantidad, semielaborado, orden o los accesorios quitados SHALL quedar pendientes, y mientras haya alguno SHALL verse una barra fija al pie con cuántos son, «Guardar cambios» y «Descartar».
+Los cambios de cantidad, semielaborado, orden o los accesorios quitados SHALL quedar pendientes, y mientras haya alguno SHALL verse una barra fija al pie con cuántos son, «Guardar cambios» y «Descartar». Es la única forma de guardarlos: la cabecera no tiene botón «Guardar».
 
 #### Scenario: Editar una cantidad
 - **WHEN** cambia una cantidad

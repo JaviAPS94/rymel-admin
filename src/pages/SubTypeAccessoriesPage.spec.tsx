@@ -77,7 +77,7 @@ const renderPage = (subTypeId = 1003) => {
 };
 
 const suggested = () => screen.getByRole("region", { name: "Lista de sugeridos" });
-const save = () => fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+const save = () => fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -162,7 +162,7 @@ describe("SubTypeAccessoriesPage", () => {
     expect(within(suggested()).getAllByRole("row").slice(1)).toHaveLength(2);
     expect(within(results()).getAllByText("Agregado")).toHaveLength(2);
     expect(screen.queryByText("cambios sin guardar")).toBeNull();
-    expect((screen.getByRole("button", { name: "Guardar" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Guardar cambios" })).toBeNull();
     expect(mocks.accessories.replace.mock.calls[0]).toEqual([
       1003,
       [
@@ -325,10 +325,10 @@ describe("SubTypeAccessoriesPage", () => {
     );
   });
 
-  it("guardar va deshabilitado sin cambios", async () => {
+  it("sin cambios no hay barra para guardar", async () => {
     renderPage(1002);
     await screen.findByText("AGUA DESTILADA");
-    expect((screen.getByRole("button", { name: "Guardar" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Guardar cambios" })).toBeNull();
   });
 
   it("un subtipo de otro tipo muestra el error", async () => {

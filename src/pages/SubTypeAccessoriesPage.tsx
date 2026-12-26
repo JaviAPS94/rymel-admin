@@ -4,7 +4,6 @@ import {
   IconArrowDown,
   IconArrowUp,
   IconCopy,
-  IconDeviceFloppy,
   IconPackage,
   IconSearch,
   IconTrash,
@@ -392,18 +391,6 @@ export const SubTypeAccessoriesPage = () => {
             <HeaderChip>{plural(list.length, 'accesorio', 'accesorios')}</HeaderChip>
             {isDirty && <HeaderChip>Cambios sin guardar</HeaderChip>}
           </>
-        }
-        actions={
-          <UIButton
-            variant="light"
-            size="lg"
-            icon={<IconDeviceFloppy className="h-[18px] w-[18px]" />}
-            loading={replace.isPending}
-            disabled={!isDirty || !!subType.deletedAt}
-            onClick={save}
-          >
-            Guardar
-          </UIButton>
         }
       />
 
