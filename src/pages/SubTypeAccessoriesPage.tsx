@@ -188,6 +188,15 @@ export const SubTypeAccessoriesPage = () => {
 
   const list = useMemo(() => rows ?? [], [rows]);
   const isDirty = rows !== null && snapshot(list) !== saved;
+  /** Filas nuevas, cambiadas o quitadas respecto de lo guardado (un reorden cuenta como 1). */
+  const pendingCount = useMemo(() => {
+    if (!isDirty) return 0;
+    const was = (JSON.parse(saved || '[]') as unknown[]).map((row) => JSON.stringify(row));
+    const now = (JSON.parse(snapshot(list)) as unknown[]).map((row) => JSON.stringify(row));
+    const added = now.filter((row) => !was.includes(row)).length;
+    const removed = was.filter((row) => !now.includes(row)).length;
+    return Math.max(added, removed, 1);
+  }, [isDirty, list, saved]);
 
   useEffect(() => {
     const handler = (event: BeforeUnloadEvent) => {
@@ -248,11 +257,15 @@ export const SubTypeAccessoriesPage = () => {
   /** Agrega los seleccionados, en el orden del ERP, con cantidad 1. */
   const addSelected = () => {
     const picked = (search.data ?? []).filter((item) => selected.has(item.id) && !isAdded(item));
-    setRows((current) => [...(current ?? []), ...picked.map((item) => fromErp(item, addTo))]);
+    const next = [...list, ...picked.map((item) => fromErp(item, addTo))];
+    setRows(next);
     setSelected(new Set());
     setProblems([]);
-    setAddedNotice(
-      `Se agregaron ${plural(picked.length, 'accesorio', 'accesorios')} en ${addToName}. Falta guardar.`,
+    setAddedNotice(null);
+    persist(next, () =>
+      setAddedNotice(
+        `Se agregaron y guardaron ${plural(picked.length, 'accesorio', 'accesorios')} en ${addToName}.`,
+      ),
     );
   };
 
@@ -275,31 +288,41 @@ export const SubTypeAccessoriesPage = () => {
     try {
       const source = await subtypeAccessoryService.get(copyFrom);
       const incoming = source.map(fromSuggested).filter((row) => !list.some((r) => sameItem(r, row)));
-      setRows([...list, ...incoming]);
       const name = siblings.find((s) => s.id === copyFrom)?.name ?? 'el subtipo';
-      setCopyNotice(
-        incoming.length
-          ? `Se agregaron ${plural(incoming.length, 'accesorio', 'accesorios')} de ${name}. Falta guardar.`
-          : `${name} no tiene accesorios que falten aquí.`,
+      if (!incoming.length) {
+        setCopyNotice(`${name} no tiene accesorios que falten aquí.`);
+        return;
+      }
+      const next = [...list, ...incoming];
+      setRows(next);
+      persist(next, () =>
+        setCopyNotice(
+          `Se copiaron y guardaron ${plural(incoming.length, 'accesorio', 'accesorios')} de ${name}.`,
+        ),
       );
     } catch (err) {
       setCopyNotice(apiErrorMessage(err, 'No se pudieron leer los accesorios de ese subtipo'));
     }
   };
 
-  const save = () => {
+  /**
+   * Guarda la lista completa. Si falla, la lista queda como está en pantalla
+   * (sin guardar) con los errores en sus filas.
+   */
+  const persist = (next: DraftRow[], onSaved?: () => void) => {
     setFormError(null);
-    const local = localProblems(list);
+    const local = localProblems(next);
     if (local.length) {
       setProblems(local);
       return;
     }
     replace.mutate(
-      { id: subTypeId, accessories: list.map(toInput) },
+      { id: subTypeId, accessories: next.map(toInput) },
       {
         onSuccess: (result) => {
           setProblems([]);
           load(result);
+          onSaved?.();
         },
         onError: (err) => {
           const fromServer = problemsOf(err);
@@ -308,6 +331,12 @@ export const SubTypeAccessoriesPage = () => {
         },
       },
     );
+  };
+  const save = () => persist(list);
+  const discard = () => {
+    if (accessoriesQuery.data) load(accessoriesQuery.data);
+    setProblems([]);
+    setFormError(null);
   };
 
   const back = () => {
@@ -648,18 +677,45 @@ export const SubTypeAccessoriesPage = () => {
             </TableCard>
           )}
         </Card>
+        {selectedCount === 0 && isDirty && (
+          <SelectionBar
+            count={pendingCount}
+            label={pendingCount === 1 ? 'cambio sin guardar' : 'cambios sin guardar'}
+            hint="Cantidades, semielaborados, orden o accesorios quitados"
+            actions={
+              <>
+                <UIButton variant="outlineLight" disabled={replace.isPending} onClick={discard}>
+                  Descartar
+                </UIButton>
+                <UIButton
+                  variant="accent"
+                  loading={replace.isPending}
+                  disabled={!!subType.deletedAt}
+                  onClick={save}
+                >
+                  Guardar cambios
+                </UIButton>
+              </>
+            }
+          />
+        )}
         {selectedCount > 0 && (
           <SelectionBar
             count={selectedCount}
             label={selectedCount === 1 ? 'accesorio seleccionado' : 'accesorios seleccionados'}
-            hint={`Se agregan en ${addToName} con cantidad 1`}
+            hint={`Se agregan y guardan en ${addToName} con cantidad 1`}
             actions={
               <>
                 <UIButton variant="outlineLight" onClick={() => setSelected(new Set())}>
                   Limpiar
                 </UIButton>
-                <UIButton variant="accent" disabled={!!subType.deletedAt} onClick={addSelected}>
-                  Agregar seleccionados
+                <UIButton
+                  variant="accent"
+                  loading={replace.isPending}
+                  disabled={!!subType.deletedAt}
+                  onClick={addSelected}
+                >
+                  Agregar y guardar
                 </UIButton>
               </>
             }

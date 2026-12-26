@@ -88,8 +88,15 @@ beforeEach(() => {
   );
   mocks.semiFinished.getAll.mockResolvedValue(SEMI_FINISHED);
   mocks.accessories.get.mockImplementation(async (id: number) => (id === 1002 ? [ACEITE, AGUA] : []));
-  mocks.accessories.replace.mockImplementation(async (_id: number, rows: { itemId: number }[]) =>
-    rows.map((row) => [ACEITE, AGUA].find((a) => a.id === row.itemId)!),
+  // El servidor devuelve lo guardado con la forma de la norma.
+  mocks.accessories.replace.mockImplementation(
+    async (_id: number, rows: (Record<string, unknown> & { itemId: number; quantity: number; semiFinishedId: number })[]) =>
+      rows.map(({ itemId, quantity, semiFinishedId, ...rest }) => ({
+        ...rest,
+        id: itemId,
+        value: quantity,
+        semiFinished: SEMI_FINISHED.find((sf) => sf.id === semiFinishedId)!,
+      })),
   );
 });
 
@@ -147,14 +154,15 @@ describe("SubTypeAccessoriesPage", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Seleccionar ITEM 01" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Seleccionar ITEM 03" }));
     expect(screen.getByText("accesorios seleccionados")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Agregar seleccionados" }));
+    fireEvent.click(screen.getByRole("button", { name: "Agregar y guardar" }));
 
+    // Se guarda en el momento, sin pulsar «Guardar».
+    expect(await screen.findByText(/Se agregaron y guardaron 2 accesorios en Bobina/)).toBeTruthy();
+    expect(mocks.accessories.replace).toHaveBeenCalledTimes(1);
     expect(within(suggested()).getAllByRole("row").slice(1)).toHaveLength(2);
     expect(within(results()).getAllByText("Agregado")).toHaveLength(2);
-    expect(await screen.findByText(/Se agregaron 2 accesorios en Bobina/)).toBeTruthy();
-
-    save();
-    await waitFor(() => expect(mocks.accessories.replace).toHaveBeenCalled());
+    expect(screen.queryByText("cambios sin guardar")).toBeNull();
+    expect((screen.getByRole("button", { name: "Guardar" }) as HTMLButtonElement).disabled).toBe(true);
     expect(mocks.accessories.replace.mock.calls[0]).toEqual([
       1003,
       [
@@ -186,7 +194,9 @@ describe("SubTypeAccessoriesPage", () => {
     // Las 10 filas de la página y la casilla de la cabecera.
     expect(checked).toHaveLength(11);
     fireEvent.click(screen.getByRole("button", { name: "Seleccionar los 25" }));
-    fireEvent.click(screen.getByRole("button", { name: "Agregar seleccionados" }));
+    fireEvent.click(screen.getByRole("button", { name: "Agregar y guardar" }));
+    expect(await screen.findByText(/Se agregaron y guardaron 25 accesorios/)).toBeTruthy();
+    expect(mocks.accessories.replace.mock.calls[0][1]).toHaveLength(25);
     expect(within(suggested()).getAllByRole("row").slice(1)).toHaveLength(25);
     expect(
       (screen.getByRole("button", { name: "Seleccionar los 0" }) as HTMLButtonElement).disabled,
@@ -200,7 +210,7 @@ describe("SubTypeAccessoriesPage", () => {
     await searchFor("item");
     fireEvent.click(screen.getByRole("checkbox", { name: "Seleccionar ITEM 01" }));
     fireEvent.click(screen.getByRole("button", { name: "Limpiar" }));
-    expect(screen.queryByRole("button", { name: "Agregar seleccionados" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Agregar y guardar" })).toBeNull();
     expect(screen.getByText(/no tiene accesorios sugeridos/)).toBeTruthy();
   });
 
@@ -213,16 +223,17 @@ describe("SubTypeAccessoriesPage", () => {
     expect(await screen.findByText(/No se pudo consultar el ERP/)).toBeTruthy();
   });
 
-  it("copia de otro subtipo lo que falta, sin guardar", async () => {
+  it("copia de otro subtipo lo que falta y lo guarda", async () => {
     renderPage();
     await screen.findByText(/no tiene accesorios sugeridos/);
     fireEvent.click(screen.getByRole("combobox", { name: "Copiar de otro subtipo" }));
     fireEvent.click(screen.getByRole("option", { name: "CV · Convencional (2)" }));
     fireEvent.click(screen.getByRole("button", { name: "Copiar" }));
 
-    expect(await screen.findByText(/Se agregaron 2 accesorios de Convencional/)).toBeTruthy();
+    expect(await screen.findByText(/Se copiaron y guardaron 2 accesorios de Convencional/)).toBeTruthy();
     expect(within(suggested()).getAllByRole("row")).toHaveLength(3);
-    expect(mocks.accessories.replace).not.toHaveBeenCalled();
+    expect(mocks.accessories.replace.mock.calls[0][0]).toBe(1003);
+    expect(mocks.accessories.replace.mock.calls[0][1]).toHaveLength(2);
   });
 
   it("edita la cantidad, quita y guarda la lista completa", async () => {
@@ -270,6 +281,48 @@ describe("SubTypeAccessoriesPage", () => {
     expect(message.closest("tr")?.textContent).toContain("AGUA DESTILADA");
     expect(screen.getByText("No se guardó")).toBeTruthy();
     expect(screen.getByText(/Revisa las filas marcadas en rojo/)).toBeTruthy();
+  });
+
+  it("si agregar no se guarda, avisa y deja la lista para reintentar", async () => {
+    mocks.accessories.searchErp.mockResolvedValue(ERP_ITEMS);
+    mocks.accessories.replace.mockRejectedValueOnce({ response: { status: 500, data: { message: "Error" } } });
+    renderPage();
+    await screen.findByText(/no tiene accesorios sugeridos/);
+    await searchFor("item");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Seleccionar ITEM 01" }));
+    fireEvent.click(screen.getByRole("button", { name: "Agregar y guardar" }));
+
+    expect(await screen.findByText(/No se pudieron guardar los accesorios|Error/)).toBeTruthy();
+    expect(within(suggested()).getByText("ITEM 01")).toBeTruthy();
+    expect(screen.getByText("cambio sin guardar")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(mocks.accessories.replace).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByText("cambio sin guardar")).toBeNull());
+  });
+
+  it("los cambios de cantidad muestran la barra con «Guardar cambios» y «Descartar»", async () => {
+    renderPage(1002);
+    await screen.findByText("AGUA DESTILADA");
+    expect(screen.queryByText("cambio sin guardar")).toBeNull();
+    fireEvent.change(screen.getByRole("textbox", { name: "Cantidad de AGUA DESTILADA" }), {
+      target: { value: "4" },
+    });
+    expect(screen.getByText("cambio sin guardar")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Descartar" }));
+    expect(
+      (screen.getByRole("textbox", { name: "Cantidad de AGUA DESTILADA" }) as HTMLInputElement).value,
+    ).toBe("1");
+    expect(screen.queryByText("cambio sin guardar")).toBeNull();
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Cantidad de AGUA DESTILADA" }), {
+      target: { value: "4" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(mocks.accessories.replace).toHaveBeenCalled());
+    expect(mocks.accessories.replace.mock.calls[0][1][1]).toEqual(
+      expect.objectContaining({ itemId: 17537, quantity: 4 }),
+    );
   });
 
   it("guardar va deshabilitado sin cambios", async () => {
