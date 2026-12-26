@@ -4,6 +4,7 @@ import {
   IconBoxSeam,
   IconFileDescription,
   IconFileSpreadsheet,
+  IconForms,
   IconGhost2,
   IconHome,
   IconHierarchy2,
@@ -48,6 +49,7 @@ export const SECTIONS: SectionConfig[] = [
       { href: "/semi-finished", label: "Semielaborados", description: "Catálogo de nodos de los listados de materiales", icon: IconPuzzle, adminOnly: true },
       { href: "/phantom-items", label: "Fantasmas", description: "Ítems fantasma por proceso y sus componentes", icon: IconGhost2 },
       { href: "/types", label: "Tipos y subtipos", description: "Tipos de producto, sus subtipos y sus códigos", icon: IconHierarchy2, adminOnly: true },
+      { href: "/fields", label: "Campos del elemento", description: "Los datos que pide el cliente por subtipo y sus validaciones", icon: IconForms, adminOnly: true },
     ],
   },
   {

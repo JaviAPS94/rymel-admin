@@ -65,8 +65,8 @@ export const loadDefaults = (mocks: Record<string, Mock>) => {
   mocks.getTypes.mockResolvedValue([TRAFO, REACTOR]);
   mocks.getSubTypes.mockResolvedValue(SUBTYPES);
   mocks.getFields.mockResolvedValue([
-    { id: 2, keys: ["phases", "power"], subTypeCount: 7 },
-    { id: 3, keys: ["phases"], subTypeCount: 0 },
+    { id: 2, name: "Transformador", keys: ["phases", "power"], subTypeCount: 7 },
+    { id: 3, name: "Transformador (copia)", keys: ["phases"], subTypeCount: 0 },
   ]);
   mocks.getDesignTypes.mockResolvedValue([
     { id: 1, name: "Convencionales" },

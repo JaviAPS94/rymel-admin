@@ -39,6 +39,7 @@ export interface SubTypeAdminItem {
 
 export interface FieldAdminItem {
   id: number;
+  name: string;
   keys: string[];
   /** Subtipos activos que lo usan. */
   subTypeCount: number;
