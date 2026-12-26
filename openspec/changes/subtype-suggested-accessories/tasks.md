@@ -18,6 +18,7 @@
 - [x] 3.2 Acción «Accesorios sugeridos» y conteo en la fila del subtipo; ruta nueva
 - [x] 3.3 Pantalla: buscador del ERP con «Agregar», tabla editable (cantidad, semielaborado, ordenar, quitar), copiar de otro subtipo, guardar con errores por fila y aviso de cambios sin guardar
 - [x] 3.4 Tests de la pantalla
+- [x] 3.5 Ajuste (2026-12-26): resultados del ERP paginados de 10 en 10 y selección múltiple (casillas, seleccionar página, seleccionar todos, «Agregar seleccionados», «Limpiar»); tests de paginación y selección
 
 ## 4. Cierre
 

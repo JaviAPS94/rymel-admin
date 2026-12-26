@@ -108,20 +108,50 @@ describe("SubTypeAccessoriesPage", () => {
     ).toBe("2");
   });
 
-  it("busca en el ERP y agrega con cantidad 1 en el semielaborado elegido", async () => {
-    mocks.accessories.searchErp.mockResolvedValue([
-      { id: 2634, reference: "10010005", description: "ACEITE DIELECTRICO R-TEM FLUIDO", unitOfMeasurement: "GLS", averageCost: 1.5, lastCost: 1.6 },
-    ]);
-    renderPage();
-    expect(await screen.findByText(/no tiene accesorios sugeridos/)).toBeTruthy();
-
-    fireEvent.change(screen.getByPlaceholderText("Ej: aceite dieléctrico"), { target: { value: "aceite" } });
+  /** 25 ítems del ERP: más de una página de resultados. */
+  const ERP_ITEMS = Array.from({ length: 25 }, (_, i) => ({
+    id: 5000 + i,
+    reference: `REF-${String(i + 1).padStart(2, "0")}`,
+    description: `ITEM ${String(i + 1).padStart(2, "0")}`,
+    unitOfMeasurement: "UND",
+    averageCost: 10 + i,
+    lastCost: 11 + i,
+  }));
+  const results = () => screen.getByRole("region", { name: "Resultados del ERP" });
+  const searchFor = async (value: string) => {
+    fireEvent.change(screen.getByPlaceholderText("Ej: aceite dieléctrico"), { target: { value } });
     fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
-    await waitFor(() => expect(mocks.accessories.searchErp).toHaveBeenCalledWith("aceite"));
+    await waitFor(() => expect(mocks.accessories.searchErp).toHaveBeenCalledWith(value));
+    await screen.findByRole("region", { name: "Resultados del ERP" });
+  };
 
-    fireEvent.click(await screen.findByRole("button", { name: "Agregar ACEITE DIELECTRICO R-TEM FLUIDO" }));
-    expect(within(suggested()).getByText("ACEITE DIELECTRICO R-TEM FLUIDO")).toBeTruthy();
-    expect(screen.getByText("Agregado")).toBeTruthy();
+  it("pagina los resultados del ERP de 10 en 10", async () => {
+    mocks.accessories.searchErp.mockResolvedValue(ERP_ITEMS);
+    renderPage();
+    await screen.findByText(/no tiene accesorios sugeridos/);
+    await searchFor("item");
+
+    expect(within(results()).getAllByRole("row").slice(1)).toHaveLength(10);
+    expect(within(results()).getByText("ITEM 01")).toBeTruthy();
+    expect(within(results()).queryByText("ITEM 11")).toBeNull();
+    fireEvent.click(within(results()).getByRole("button", { name: "2" }));
+    expect(within(results()).getByText("ITEM 11")).toBeTruthy();
+  });
+
+  it("agrega varios seleccionados a la vez, con cantidad 1 en el semielaborado elegido", async () => {
+    mocks.accessories.searchErp.mockResolvedValue(ERP_ITEMS);
+    renderPage();
+    await screen.findByText(/no tiene accesorios sugeridos/);
+    await searchFor("item");
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Seleccionar ITEM 01" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Seleccionar ITEM 03" }));
+    expect(screen.getByText("accesorios seleccionados")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Agregar seleccionados" }));
+
+    expect(within(suggested()).getAllByRole("row").slice(1)).toHaveLength(2);
+    expect(within(results()).getAllByText("Agregado")).toHaveLength(2);
+    expect(await screen.findByText(/Se agregaron 2 accesorios en Bobina/)).toBeTruthy();
 
     save();
     await waitFor(() => expect(mocks.accessories.replace).toHaveBeenCalled());
@@ -129,17 +159,49 @@ describe("SubTypeAccessoriesPage", () => {
       1003,
       [
         {
-          itemId: 2634,
-          reference: "10010005",
-          description: "ACEITE DIELECTRICO R-TEM FLUIDO",
-          unitOfMeasurement: "GLS",
-          averageCost: 1.5,
-          lastCost: 1.6,
+          itemId: 5000,
+          reference: "REF-01",
+          description: "ITEM 01",
+          unitOfMeasurement: "UND",
+          averageCost: 10,
+          lastCost: 11,
           quantity: 1,
           semiFinishedId: 1,
         },
+        expect.objectContaining({ itemId: 5002, quantity: 1, semiFinishedId: 1 }),
       ],
     ]);
+  });
+
+  it("selecciona la página o todos los resultados", async () => {
+    mocks.accessories.searchErp.mockResolvedValue(ERP_ITEMS);
+    renderPage();
+    await screen.findByText(/no tiene accesorios sugeridos/);
+    await searchFor("item");
+
+    fireEvent.click(screen.getByRole("button", { name: "Seleccionar esta página" }));
+    const checked = within(results())
+      .getAllByRole("checkbox")
+      .filter((box) => (box as HTMLInputElement).checked);
+    // Las 10 filas de la página y la casilla de la cabecera.
+    expect(checked).toHaveLength(11);
+    fireEvent.click(screen.getByRole("button", { name: "Seleccionar los 25" }));
+    fireEvent.click(screen.getByRole("button", { name: "Agregar seleccionados" }));
+    expect(within(suggested()).getAllByRole("row").slice(1)).toHaveLength(25);
+    expect(
+      (screen.getByRole("button", { name: "Seleccionar los 0" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+  });
+
+  it("limpiar quita la selección sin agregar", async () => {
+    mocks.accessories.searchErp.mockResolvedValue(ERP_ITEMS);
+    renderPage();
+    await screen.findByText(/no tiene accesorios sugeridos/);
+    await searchFor("item");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Seleccionar ITEM 01" }));
+    fireEvent.click(screen.getByRole("button", { name: "Limpiar" }));
+    expect(screen.queryByRole("button", { name: "Agregar seleccionados" })).toBeNull();
+    expect(screen.getByText(/no tiene accesorios sugeridos/)).toBeTruthy();
   });
 
   it("avisa si el ERP no responde", async () => {

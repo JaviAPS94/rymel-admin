@@ -71,7 +71,7 @@ Además, `GET /sub-type/admin` suma `accessoryCount` a cada subtipo.
 ### D4. Pantalla del admin
 
 - Desde la fila del subtipo en `/types/:id`, el botón «Accesorios sugeridos» abre `/types/:typeId/subtypes/:id/accessories`.
-- Arriba, el buscador del ERP: palabra clave y botón Buscar. Usa `POST /accesory/by-name` con `INV1405`, como el cliente, y muestra los resultados con su referencia, unidad y costo promedio. Cada resultado tiene «Agregar», que lo suma con cantidad 1 y el último semielaborado elegido.
+- Arriba, el buscador del ERP: palabra clave, semielaborado en el que se agrega y botón Buscar. Usa `POST /accesory/by-name` con `INV1405`, como el cliente. Los resultados se paginan de 10 en 10 en el navegador (el ERP devuelve todo de una vez) con su referencia, unidad y costo promedio. Cada uno tiene una casilla; se puede seleccionar la página o todos los resultados, y una barra al pie dice cuántos hay seleccionados con «Agregar seleccionados» y «Limpiar». Se agregan con cantidad 1 en el semielaborado elegido. Ajuste pedido el 2026-12-26: antes se agregaba uno por uno y se mostraban todos los resultados juntos.
 - Debajo, la tabla de sugeridos: descripción y referencia, cantidad (editable), semielaborado (selector), subir, bajar y quitar.
 - «Copiar de otro subtipo»: elige un subtipo del mismo tipo y agrega sus accesorios que no estén ya.
 - Guardar envía la lista completa. Los errores 400 van a su fila. Hay aviso de cambios sin guardar.

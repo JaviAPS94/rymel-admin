@@ -6,7 +6,6 @@ import {
   IconCopy,
   IconDeviceFloppy,
   IconPackage,
-  IconPlus,
   IconSearch,
   IconTrash,
 } from '@tabler/icons-react';
@@ -22,7 +21,10 @@ import {
   Notice,
   Page,
   PageHeader,
+  Checkbox,
+  Pagination as UIPagination,
   Select,
+  SelectionBar,
   TableCard,
 } from '@rymel/ui';
 import { Layout } from '@components/Layout';
@@ -35,7 +37,9 @@ import {
 } from '@hooks/useSubtypeAccessories';
 import { subtypeAccessoryService } from '@services/subtypeAccessoryService';
 import { apiErrorMessage } from '@hooks/usePhantomProcesses';
-import { plural } from '@/utils/listing';
+import { paginate, plural } from '@/utils/listing';
+
+const RESULTS_PAGE_SIZE = 10;
 import type {
   AccessoryProblem,
   ErpAccessory,
@@ -158,6 +162,9 @@ export const SubTypeAccessoriesPage = () => {
   const [copyFrom, setCopyFrom] = useState<number | null>(null);
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
   const [problems, setProblems] = useState<AccessoryProblem[]>([]);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [resultsPage, setResultsPage] = useState(1);
+  const [addedNotice, setAddedNotice] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const type = typesQuery.data?.find((candidate) => candidate.id === typeId);
@@ -200,6 +207,10 @@ export const SubTypeAccessoriesPage = () => {
       other.accessoryCount > 0,
   );
   const semiFinishedOptions = semiFinished.map((s) => ({ value: s.id, label: s.name }));
+  const addToName = semiFinished.find((s) => s.id === addTo)?.name ?? 'el semielaborado';
+  /** Ya está en la lista con el semielaborado en el que se va a agregar. */
+  const isAdded = (item: ErpAccessory) =>
+    list.some((row) => sameItem(row, { itemId: item.id, semiFinishedId: addTo }));
   const errorAt = (index: number, attribute = '') =>
     problems
       .filter((p) => p.path === `accessories[${index}]${attribute ? `.${attribute}` : ''}`)
@@ -223,9 +234,26 @@ export const SubTypeAccessoriesPage = () => {
     setRows((current) => (current ?? []).filter((row) => row.uid !== uid));
     setProblems([]);
   };
-  const add = (item: ErpAccessory) => {
-    setRows((current) => [...(current ?? []), fromErp(item, addTo)]);
+  /** Marca o desmarca varios resultados a la vez. */
+  const select = (items: ErpAccessory[], checked: boolean) =>
+    setSelected((current) => {
+      const next = new Set(current);
+      for (const item of items) {
+        if (checked) next.add(item.id);
+        else next.delete(item.id);
+      }
+      return next;
+    });
+
+  /** Agrega los seleccionados, en el orden del ERP, con cantidad 1. */
+  const addSelected = () => {
+    const picked = (search.data ?? []).filter((item) => selected.has(item.id) && !isAdded(item));
+    setRows((current) => [...(current ?? []), ...picked.map((item) => fromErp(item, addTo))]);
+    setSelected(new Set());
     setProblems([]);
+    setAddedNotice(
+      `Se agregaron ${plural(picked.length, 'accesorio', 'accesorios')} en ${addToName}. Falta guardar.`,
+    );
   };
 
   const submitSearch = (event: FormEvent) => {
@@ -235,6 +263,9 @@ export const SubTypeAccessoriesPage = () => {
       return;
     }
     setTermError(undefined);
+    setSelected(new Set());
+    setResultsPage(1);
+    setAddedNotice(null);
     search.mutate(term.trim());
   };
 
@@ -308,6 +339,14 @@ export const SubTypeAccessoriesPage = () => {
   }
 
   const results = search.data ?? [];
+  const selectable = results.filter((item) => !isAdded(item));
+  const selectedCount = selectable.filter((item) => selected.has(item.id)).length;
+  const {
+    rows: pageRows,
+    totalPages: resultsPages,
+    currentPage: resultsPageShown,
+  } = paginate(results, resultsPage, RESULTS_PAGE_SIZE);
+  const pageSelectable = pageRows.filter((item) => !isAdded(item));
   const listProblems = problems.filter((p) => p.path === 'accessories');
 
   return (
@@ -377,56 +416,104 @@ export const SubTypeAccessoriesPage = () => {
               {apiErrorMessage(search.error, 'No se pudo consultar el ERP. Intenta de nuevo.')}
             </Notice>
           )}
+          {addedNotice && (
+            <Notice tone="success" onClose={() => setAddedNotice(null)}>
+              {addedNotice}
+            </Notice>
+          )}
           {search.isSuccess && results.length === 0 && (
             <p className="text-sm text-gray-600">Ningún ítem coincide con «{search.variables}».</p>
           )}
           {results.length > 0 && (
-            <TableCard aria-label="Resultados del ERP" minWidth={640}>
-              <table className="rm-table">
-                <thead>
-                  <tr>
-                    <th>Referencia</th>
-                    <th>Descripción</th>
-                    <th>Unidad</th>
-                    <th>Costo promedio</th>
-                    <th>
-                      <span className="sr-only">Agregar</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {results.map((item) => {
-                    const added = list.some((row) =>
-                      sameItem(row, { itemId: item.id, semiFinishedId: addTo }),
-                    );
-                    return (
-                      <tr key={item.id}>
-                        <td className="font-mono text-sm">{item.reference}</td>
-                        <td>{item.description}</td>
-                        <td>{item.unitOfMeasurement ?? '—'}</td>
-                        <td>{money(item.averageCost)}</td>
-                        <td data-align="right">
-                          {added ? (
-                            <Badge tone="success">Agregado</Badge>
-                          ) : (
-                            <UIButton
-                              variant="secondary"
-                              size="sm"
-                              icon={<IconPlus className="h-4 w-4" />}
-                              disabled={addTo == null || !!subType.deletedAt}
-                              aria-label={`Agregar ${item.description}`}
-                              onClick={() => add(item)}
-                            >
-                              Agregar
-                            </UIButton>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </TableCard>
+            <>
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-gray-700">
+                  {plural(results.length, 'resultado', 'resultados')}
+                  {selectable.length < results.length &&
+                    ` · ${plural(results.length - selectable.length, 'ya agregado', 'ya agregados')} en ${addToName}`}
+                </span>
+                <span className="ml-auto flex flex-wrap gap-2">
+                  <UIButton
+                    variant="secondary"
+                    size="sm"
+                    disabled={pageSelectable.length === 0 || pageSelectable.every((item) => selected.has(item.id))}
+                    onClick={() => select(pageSelectable, true)}
+                  >
+                    Seleccionar esta página
+                  </UIButton>
+                  <UIButton
+                    variant="secondary"
+                    size="sm"
+                    disabled={selectable.length === 0 || selectedCount === selectable.length}
+                    onClick={() => select(selectable, true)}
+                  >
+                    Seleccionar los {selectable.length}
+                  </UIButton>
+                </span>
+              </div>
+              <TableCard
+                aria-label="Resultados del ERP"
+                minWidth={640}
+                footer={
+                  resultsPages > 1 ? (
+                    <UIPagination
+                      page={resultsPageShown}
+                      totalPages={resultsPages}
+                      onPageChange={setResultsPage}
+                      totalItems={results.length}
+                      pageSize={RESULTS_PAGE_SIZE}
+                    />
+                  ) : undefined
+                }
+              >
+                <table className="rm-table">
+                  <thead>
+                    <tr>
+                      <th className="w-10">
+                        <Checkbox
+                          aria-label="Seleccionar los de esta página"
+                          checked={pageSelectable.length > 0 && pageSelectable.every((item) => selected.has(item.id))}
+                          disabled={pageSelectable.length === 0}
+                          onCheckedChange={(checked) => select(pageSelectable, checked)}
+                        />
+                      </th>
+                      <th>Referencia</th>
+                      <th>Descripción</th>
+                      <th>Unidad</th>
+                      <th>Costo promedio</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pageRows.map((item) => {
+                      const added = isAdded(item);
+                      return (
+                        <tr
+                          key={item.id}
+                          className={added ? 'opacity-60' : 'cursor-pointer'}
+                          onClick={() => !added && select([item], !selected.has(item.id))}
+                        >
+                          <td onClick={(event) => event.stopPropagation()}>
+                            {added ? (
+                              <Badge tone="success">Agregado</Badge>
+                            ) : (
+                              <Checkbox
+                                aria-label={`Seleccionar ${item.description}`}
+                                checked={selected.has(item.id)}
+                                onCheckedChange={(checked) => select([item], checked)}
+                              />
+                            )}
+                          </td>
+                          <td className="font-mono text-sm">{item.reference}</td>
+                          <td>{item.description}</td>
+                          <td>{item.unitOfMeasurement ?? '—'}</td>
+                          <td>{money(item.averageCost)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </TableCard>
+            </>
           )}
         </Card>
 
@@ -557,6 +644,23 @@ export const SubTypeAccessoriesPage = () => {
             </TableCard>
           )}
         </Card>
+        {selectedCount > 0 && (
+          <SelectionBar
+            count={selectedCount}
+            label={selectedCount === 1 ? 'accesorio seleccionado' : 'accesorios seleccionados'}
+            hint={`Se agregan en ${addToName} con cantidad 1`}
+            actions={
+              <>
+                <UIButton variant="outlineLight" onClick={() => setSelected(new Set())}>
+                  Limpiar
+                </UIButton>
+                <UIButton variant="accent" disabled={!!subType.deletedAt} onClick={addSelected}>
+                  Agregar seleccionados
+                </UIButton>
+              </>
+            }
+          />
+        )}
       </Page>
     </Layout>
   );
