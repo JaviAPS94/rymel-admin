@@ -17,7 +17,7 @@ export const Layout = ({ children, bare = false }: LayoutProps) => (
     {bare ? (
       children
     ) : (
-      <main className="mx-auto max-w-[1280px] px-4 py-8 sm:px-8">{children}</main>
+      <main className="mx-auto max-w-[var(--rm-page-max,1280px)] px-4 py-8 sm:px-8">{children}</main>
     )}
   </div>
 );

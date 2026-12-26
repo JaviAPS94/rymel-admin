@@ -69,7 +69,8 @@ export const FieldPanel = ({ draft, onChange, problems }: FieldPanelProps) => {
 
   return (
     <Card as="section" className="space-y-5" aria-label={`Campo ${draft.label || draft.key}`}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* En pantallas grandes, los cuatro datos en una fila en vez de estirarlos. */}
+      <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <Field label="Etiqueta" error={error('label')} hint="Lo que lee el cliente sobre el input">
           <Input
             value={draft.label}
