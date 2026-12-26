@@ -71,7 +71,7 @@ export const TypeListPage = () => {
   return (
     <Layout bare>
       <PageHeader
-        eyebrow="Catálogos"
+        eyebrow="Especificaciones técnicas"
         title="Tipos y subtipos"
         description={
           <>

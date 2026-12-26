@@ -19,6 +19,9 @@ import { TypeListPage } from "@pages/TypeListPage";
 import { TypeDetailPage } from "@pages/TypeDetailPage";
 import { ElementFormatPage } from "@pages/ElementFormatPage";
 import { SiesaCriteriaPage } from "@pages/SiesaCriteriaPage";
+import { FieldSetListPage } from "@pages/FieldSetListPage";
+import { FieldSetEditorPage } from "@pages/FieldSetEditorPage";
+import { SubTypeAccessoriesPage } from "@pages/SubTypeAccessoriesPage";
 import { ProtectedRoute } from "@components/ProtectedRoute";
 import { useAuthStore } from "@store/authStore";
 import { Role } from "@/types/user.types";
@@ -126,6 +129,24 @@ const App = () => {
         <Route path="/types/:id/siesa-criteria">
           <ProtectedRoute roles={[Role.ADMIN]}>
             <SiesaCriteriaPage />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/types/:typeId/subtypes/:id/accessories">
+          <ProtectedRoute roles={[Role.ADMIN]}>
+            <SubTypeAccessoriesPage />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/fields">
+          <ProtectedRoute roles={[Role.ADMIN]}>
+            <FieldSetListPage />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/fields/:id">
+          <ProtectedRoute roles={[Role.ADMIN]}>
+            <FieldSetEditorPage />
           </ProtectedRoute>
         </Route>
 

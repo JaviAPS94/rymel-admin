@@ -17,20 +17,40 @@ const labels = (location: string, isAdmin: boolean) =>
   );
 
 describe("secciones de la barra", () => {
-  it("un ADMIN ve todos los catálogos y toda la administración", () => {
+  it("un ADMIN ve las tres secciones del cliente, en su orden, y Administración", () => {
     expect(labels("/dashboard", true)).toEqual({
       Dashboard: [],
-      Catálogos: ["Listados de materiales", "Semielaborados", "Fantasmas", "Tipos y subtipos"],
-      Administración: ["Usuarios", "Reglas de código", "Fórmulas", "Plantillas", "Diseños"],
+      "Especificaciones técnicas": ["Tipos y subtipos", "Campos del elemento"],
+      Diseño: ["Plantillas", "Fórmulas", "Reglas de código", "Diseños"],
+      "Listas de materiales": ["Listados de materiales", "Semielaborados", "Fantasmas"],
+      Administración: ["Usuarios"],
+    });
+    expect(buildSections("/dashboard", true).map((s) => s.label)).toEqual([
+      "Dashboard",
+      "Especificaciones técnicas",
+      "Diseño",
+      "Listas de materiales",
+      "Administración",
+    ]);
+  });
+
+  it("sin rol ADMIN solo quedan Listados de materiales, Fantasmas y Usuarios; las secciones vacías no se ven", () => {
+    expect(labels("/dashboard", false)).toEqual({
+      Dashboard: [],
+      "Listas de materiales": ["Listados de materiales", "Fantasmas"],
+      Administración: ["Usuarios"],
     });
   });
 
-  it("sin rol ADMIN solo quedan Listados de materiales, Fantasmas y Usuarios", () => {
-    expect(labels("/dashboard", false)).toEqual({
-      Dashboard: [],
-      Catálogos: ["Listados de materiales", "Fantasmas"],
-      Administración: ["Usuarios"],
-    });
+  it("las pantallas de un subtipo encienden Especificaciones técnicas", () => {
+    const sections = buildSections("/types/1002/subtypes/1002/accessories", true);
+    expect(sections.find((s) => s.label === "Especificaciones técnicas")!.active).toBe(true);
+    expect(sections.filter((s) => s.active)).toHaveLength(1);
+  });
+
+  it("un diseño enciende Diseño", () => {
+    const sections = buildSections("/designs/7", true);
+    expect(sections.filter((s) => s.active).map((s) => s.label)).toEqual(["Diseño"]);
   });
 
   it("no ofrece Recursos ni Configuración", () => {
@@ -53,15 +73,15 @@ describe("secciones de la barra", () => {
 
   it("una pantalla de detalle enciende su menú y su destino", () => {
     const sections = buildSections("/bom/12", true);
-    const catalogs = sections.find((section) => section.label === "Catálogos")!;
-    expect(catalogs.active).toBe(true);
-    expect(catalogs.items!.find((item) => item.label === "Listados de materiales")!.active).toBe(true);
+    const bom = sections.find((section) => section.label === "Listas de materiales")!;
+    expect(bom.active).toBe(true);
+    expect(bom.items!.find((item) => item.label === "Listados de materiales")!.active).toBe(true);
     expect(sections.find((section) => section.label === "Administración")!.active).toBe(false);
   });
 
   it("un prefijo parecido no enciende otra sección (/bomb no es /bom)", () => {
-    const catalogs = buildSections("/bomb", true).find((s) => s.label === "Catálogos")!;
-    expect(catalogs.active).toBe(false);
+    const bom = buildSections("/bomb", true).find((s) => s.label === "Listas de materiales")!;
+    expect(bom.active).toBe(false);
   });
 });
 

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'wouter';
 import { Field, Input, Notice, Select } from '@rymel/ui';
 import { Button } from '@components/ui/Button';
 import { Modal } from '@components/ui/Modal';
@@ -42,7 +43,7 @@ const mostUsedField = (siblings: SubTypeAdminItem[]): number | null => {
 };
 
 const fieldLabel = (field: FieldAdminItem): string =>
-  `Campo ${field.id} · ${field.keys.length} claves · ` +
+  `${field.name ?? `Campo ${field.id}`} · ${field.keys.length} claves · ` +
   (field.subTypeCount === 1 ? '1 subtipo' : `${field.subTypeCount} subtipos`);
 
 export const SubTypeFormModal = ({
@@ -197,6 +198,14 @@ export const SubTypeFormModal = ({
             clearable={false}
           />
         </Field>
+        {fieldId != null && (
+          <Link
+            href={`/fields/${fieldId}`}
+            className="-mt-2 inline-block text-sm font-medium text-indigo-700 hover:underline"
+          >
+            Editar campos
+          </Link>
+        )}
 
         {serverError.form && <Notice tone="danger">{serverError.form}</Notice>}
 

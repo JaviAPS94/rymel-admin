@@ -65,7 +65,7 @@ export const BomListPage = () => {
   return (
     <Layout bare>
       <PageHeader
-        eyebrow="Catálogos"
+        eyebrow="Listas de materiales"
         title="Listados de materiales"
         description={
           <>

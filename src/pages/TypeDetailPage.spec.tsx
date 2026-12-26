@@ -164,7 +164,7 @@ describe("TypeDetailPage: subtipo nuevo y código sugerido", () => {
 
     expect(codeInput(dialog).value).toBe("PRAF");
     expect(comboValue(dialog, "Tipo de diseño")).toBe("Pedestales");
-    expect(comboValue(dialog, "Campo")).toMatch(/^Campo 2 · 2 claves/);
+    expect(comboValue(dialog, "Campo")).toMatch(/^Transformador · 2 claves/);
   });
 
   it("crea en el tipo del detalle", async () => {

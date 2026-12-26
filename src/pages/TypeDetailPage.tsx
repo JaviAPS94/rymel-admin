@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { useParams } from 'wouter';
+import { useLocation, useParams } from 'wouter';
 import {
   IconCategory,
   IconEdit,
   IconLock,
+  IconPackage,
   IconPlus,
   IconRestore,
   IconSearch,
@@ -46,6 +47,7 @@ import type { SubTypeAdminItem } from '@/types/typeSubtype.types';
 
 const BACK = { label: 'Tipos y subtipos', href: '/types' };
 const elementsLabel = (count: number) => plural(count, 'elemento', 'elementos');
+const accessoriesLabel = (count: number) => plural(count, 'accesorio', 'accesorios');
 const subTypesLabel = (count: number) => plural(count, 'subtipo', 'subtipos');
 
 /**
@@ -56,6 +58,7 @@ const subTypesLabel = (count: number) => plural(count, 'subtipo', 'subtipos');
 export const TypeDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const typeId = Number(id);
+  const [, navigate] = useLocation();
 
   const typesQuery = useProductTypes();
   const subTypesQuery = useSubTypes();
@@ -239,6 +242,7 @@ export const TypeDetailPage = () => {
                 <th>Subtipo</th>
                 <th>Tipo de diseño</th>
                 <th>Elementos</th>
+                <th>Accesorios sugeridos</th>
                 <th>
                   <span className="sr-only">Acciones</span>
                 </th>
@@ -247,7 +251,7 @@ export const TypeDetailPage = () => {
             <tbody>
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-10 text-center text-gray-600">
+                  <td colSpan={6} className="py-10 text-center text-gray-600">
                     {term
                       ? 'Ningún subtipo coincide con la búsqueda'
                       : 'Este tipo no tiene subtipos aún'}
@@ -289,6 +293,9 @@ export const TypeDetailPage = () => {
                       <span className="text-gray-600">Sin uso</span>
                     )}
                   </td>
+                  <td className="text-gray-700">
+                    {subType.accessoryCount > 0 ? accessoriesLabel(subType.accessoryCount) : '—'}
+                  </td>
                   <td data-align="right">
                     <div className="flex items-center justify-end gap-2">
                       {subType.deletedAt ? (
@@ -302,6 +309,14 @@ export const TypeDetailPage = () => {
                         </IconButton>
                       ) : (
                         <>
+                          <IconButton
+                            label={`Accesorios sugeridos de ${subType.code}`}
+                            onClick={() =>
+                              navigate(`/types/${typeId}/subtypes/${subType.id}/accessories`)
+                            }
+                          >
+                            <IconPackage className="h-[18px] w-[18px]" />
+                          </IconButton>
                           <IconButton
                             label={`Editar ${subType.code}`}
                             onClick={() => setEditingSubType(subType)}

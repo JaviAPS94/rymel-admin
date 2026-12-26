@@ -182,7 +182,7 @@ export const TemplateListPage = () => {
   return (
     <Layout bare>
       <PageHeader
-        eyebrow="Administración"
+        eyebrow="Diseño"
         title="Plantillas"
         description={
           data ? (

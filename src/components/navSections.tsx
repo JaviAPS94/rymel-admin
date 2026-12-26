@@ -2,13 +2,16 @@ import type { ComponentType } from "react";
 import {
   IconBarcode,
   IconBoxSeam,
+  IconClipboardList,
   IconFileDescription,
   IconFileSpreadsheet,
+  IconForms,
   IconGhost2,
   IconHome,
   IconHierarchy2,
   IconMathFunction,
   IconPuzzle,
+  IconRuler2,
   IconSitemap,
   IconUserCog,
   IconUsers,
@@ -38,16 +41,38 @@ interface SectionConfig {
   items?: ItemConfig[];
 }
 
+/**
+ * Agrupado como las tres secciones del cliente, en el orden en que se trabaja
+ * allí: la norma (especificaciones técnicas), el diseño y la lista de
+ * materiales. Usuarios queda aparte en Administración.
+ */
 export const SECTIONS: SectionConfig[] = [
   { label: "Dashboard", icon: IconHome, href: "/dashboard" },
   {
-    label: "Catálogos",
+    label: "Especificaciones técnicas",
+    icon: IconClipboardList,
+    items: [
+      { href: "/types", label: "Tipos y subtipos", description: "Tipos de producto, sus subtipos, sus códigos y sus accesorios sugeridos", icon: IconHierarchy2, adminOnly: true },
+      { href: "/fields", label: "Campos del elemento", description: "Los datos que pide el cliente por subtipo y sus validaciones", icon: IconForms, adminOnly: true },
+    ],
+  },
+  {
+    label: "Diseño",
+    icon: IconRuler2,
+    items: [
+      { href: "/templates", label: "Plantillas", description: "La base sobre la que calculan los diseñadores", icon: IconFileSpreadsheet, adminOnly: true },
+      { href: "/formulas", label: "Fórmulas", description: "Fórmulas de diseño y de costo de las hojas", icon: IconMathFunction, adminOnly: true },
+      { href: "/design-code-rules", label: "Reglas de código", description: "Tablas que generan el código de diseño", icon: IconBarcode, adminOnly: true },
+      { href: "/designs", label: "Diseños", description: "Los diseños del cliente, sus hojas y costos", icon: IconFileDescription, adminOnly: true },
+    ],
+  },
+  {
+    label: "Listas de materiales",
     icon: IconBoxSeam,
     items: [
       { href: "/bom", label: "Listados de materiales", description: "Cada uno con su árbol de semielaborados", icon: IconSitemap },
       { href: "/semi-finished", label: "Semielaborados", description: "Catálogo de nodos de los listados de materiales", icon: IconPuzzle, adminOnly: true },
       { href: "/phantom-items", label: "Fantasmas", description: "Ítems fantasma por proceso y sus componentes", icon: IconGhost2 },
-      { href: "/types", label: "Tipos y subtipos", description: "Tipos de producto, sus subtipos y sus códigos", icon: IconHierarchy2, adminOnly: true },
     ],
   },
   {
@@ -55,10 +80,6 @@ export const SECTIONS: SectionConfig[] = [
     icon: IconUserCog,
     items: [
       { href: "/users", label: "Usuarios", description: "Quién entra al sistema y con qué roles", icon: IconUsers },
-      { href: "/design-code-rules", label: "Reglas de código", description: "Tablas que generan el código de diseño", icon: IconBarcode, adminOnly: true },
-      { href: "/formulas", label: "Fórmulas", description: "Fórmulas de diseño y de costo de las hojas", icon: IconMathFunction, adminOnly: true },
-      { href: "/templates", label: "Plantillas", description: "La base sobre la que calculan los diseñadores", icon: IconFileSpreadsheet, adminOnly: true },
-      { href: "/designs", label: "Diseños", description: "Los diseños del cliente, sus hojas y costos", icon: IconFileDescription, adminOnly: true },
     ],
   },
 ];

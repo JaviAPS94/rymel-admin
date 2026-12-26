@@ -21,6 +21,10 @@ export const Navbar = () => {
     <UINavbar
       brand={{ name: "Rymel Admin", mark: "R", href: "/dashboard" }}
       sections={buildSections(location, isAdmin)}
+      // Cinco secciones, como las del cliente: la barra completa desde xl y
+      // apretada para que quepan con el menú de la cuenta.
+      collapseBelow="xl"
+      compact
       user={
         user
           ? { name: email.split("@")[0] || email, email, roles: user.roles }

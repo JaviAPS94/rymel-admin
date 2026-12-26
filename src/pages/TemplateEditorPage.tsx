@@ -405,7 +405,7 @@ const Editor = ({ detailId }: { detailId: number }) => {
           isDirty={state.isDirty}
           onSave={() => void save.save()}
         />
-        <div className="mx-auto max-w-[1280px] space-y-4 px-4 py-6 sm:px-8">
+        <div className="mx-auto max-w-[var(--rm-page-max,1280px)] space-y-4 px-4 py-6 sm:px-8">
           <EmptyState bare title="La plantilla no tiene hojas." description="Añade una para empezar." />
           <SheetTabs
             sheets={state.document.sheets}
@@ -432,7 +432,7 @@ const Editor = ({ detailId }: { detailId: number }) => {
           isDirty={state.isDirty}
           onSave={() => void save.save()}
         />
-        <div className="mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-2 px-4 pb-4 pt-3 sm:px-8">
+        <div className="mx-auto flex min-h-0 w-full max-w-[var(--rm-page-max,1280px)] flex-1 flex-col gap-2 px-4 pb-4 pt-3 sm:px-8">
 
         {save.conflict && (
           <div className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-900">
@@ -805,7 +805,7 @@ const Header = ({
     // Banda índigo compacta: continúa la de la barra sin quitarle alto a la grilla.
     <div className="relative shrink-0 overflow-hidden bg-rymel-blue">
       <div aria-hidden="true" className="rm-dots absolute inset-y-0 right-0 w-[46%]" style={{ backgroundPosition: "0 -75px" }} />
-      <div className="relative mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
+      <div className="relative mx-auto flex max-w-[var(--rm-page-max,1280px)] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
         <div className="flex min-w-0 items-center gap-4">
           <Link
             href="/templates"

@@ -143,7 +143,7 @@ export const FormulasPage = () => {
   return (
     <Layout bare>
       <PageHeader
-        eyebrow="Administración"
+        eyebrow="Diseño"
         title="Fórmulas"
         description={
           data && tab === "catalogo" ? (

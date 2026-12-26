@@ -34,11 +34,14 @@ export interface SubTypeAdminItem {
   elementCount: number;
   /** Código y campo de solo lectura: hay elementos con el código en su referencia SAP. */
   codeLocked: boolean;
+  /** Accesorios sugeridos al agregar un elemento de este subtipo. */
+  accessoryCount: number;
   deletedAt: string | null;
 }
 
 export interface FieldAdminItem {
   id: number;
+  name: string;
   keys: string[];
   /** Subtipos activos que lo usan. */
   subTypeCount: number;
