@@ -45,6 +45,7 @@ export const sub = (
   designTypeId,
   elementCount,
   codeLocked: elementCount > 0,
+  accessoryCount: 0,
   deletedAt,
 });
 
