@@ -268,6 +268,8 @@ describe("SubTypeAccessoriesPage", () => {
     save();
     const message = await screen.findByText("El semielaborado 2 no existe o está borrado");
     expect(message.closest("tr")?.textContent).toContain("AGUA DESTILADA");
+    expect(screen.getByText("No se guardó")).toBeTruthy();
+    expect(screen.getByText(/Revisa las filas marcadas en rojo/)).toBeTruthy();
   });
 
   it("guardar va deshabilitado sin cambios", async () => {

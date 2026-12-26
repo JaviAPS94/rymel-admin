@@ -552,8 +552,12 @@ export const SubTypeAccessoriesPage = () => {
             </Notice>
           )}
           {formError && <Notice tone="danger">{formError}</Notice>}
-          {listProblems.length > 0 && (
-            <Notice tone="danger">{listProblems.map((p) => p.message).join(' ')}</Notice>
+          {problems.length > 0 && (
+            <Notice tone="danger" title="No se guardó">
+              {listProblems.length > 0
+                ? listProblems.map((p) => p.message).join(' ')
+                : 'Revisa las filas marcadas en rojo y vuelve a guardar.'}
+            </Notice>
           )}
 
           {list.length === 0 ? (
