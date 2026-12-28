@@ -4,7 +4,13 @@ import { Button } from '@components/ui/Button';
 import { Modal } from '@components/ui/Modal';
 import { useUpdateProductType } from '@hooks/useTypeSubtypes';
 import { apiErrorMessage } from '@hooks/usePhantomProcesses';
-import { SIESA_CODE_FIELDS, siesaCodeError, type SiesaCodeKey } from '@/utils/siesaCodes';
+import {
+  SIESA_CODE_FIELDS,
+  SIESA_CODE_GROUPS,
+  apiDefaultOf,
+  siesaCodeError,
+  type SiesaCodeKey,
+} from '@/utils/siesaCodes';
 import type { ProductTypeAdminItem, SiesaCodes } from '@/types/typeSubtype.types';
 
 type Values = Record<SiesaCodeKey, string>;
@@ -29,11 +35,12 @@ export const SiesaCodesFormModal = ({
   onClose: () => void;
 }) => {
   const updateMutation = useUpdateProductType();
-  const [values, setValues] = useState<Values>(() => ({
-    siesaInventoryType: type.siesaInventoryType ?? '',
-    siesaInventoryUnit: type.siesaInventoryUnit ?? '',
-    siesaSerialConfig: type.siesaSerialConfig ?? '',
-  }));
+  const [values, setValues] = useState<Values>(
+    () =>
+      Object.fromEntries(
+        SIESA_CODE_FIELDS.map((field) => [field.key, type[field.key] ?? '']),
+      ) as Values,
+  );
   const [serverErrors, setServerErrors] = useState<Partial<Record<SiesaCodeKey, string>>>({});
   const [formError, setFormError] = useState<string>();
 
@@ -49,11 +56,9 @@ export const SiesaCodesFormModal = ({
     if (hasLocalErrors) return;
 
     // Vacío = sin código: el back lo guarda como NULL.
-    const data: SiesaCodes = {
-      siesaInventoryType: values.siesaInventoryType.trim() || null,
-      siesaInventoryUnit: values.siesaInventoryUnit.trim() || null,
-      siesaSerialConfig: values.siesaSerialConfig.trim() || null,
-    };
+    const data = Object.fromEntries(
+      SIESA_CODE_FIELDS.map((field) => [field.key, values[field.key].trim() || null]),
+    ) as unknown as SiesaCodes;
     updateMutation.mutate(
       { id: type.id, data },
       {
@@ -68,31 +73,49 @@ export const SiesaCodesFormModal = ({
   };
 
   return (
-    <Modal isOpen={true} onClose={onClose} title={`Códigos de Siesa · ${type.name}`}>
+    <Modal isOpen={true} onClose={onClose} maxWidth="lg" title={`Siesa · ${type.name}`}>
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        {SIESA_CODE_FIELDS.map((field) => (
-          <Field
-            key={field.key}
-            label={field.label}
-            hint={field.hint}
-            error={serverErrors[field.key] ?? localErrors[field.key]}
-          >
-            <Input
-              mono
-              value={values[field.key]}
-              placeholder={field.placeholder}
-              onChange={(event) => {
-                const value = event.target.value;
-                setServerErrors((current) => ({ ...current, [field.key]: undefined }));
-                setValues((current) => ({ ...current, [field.key]: value }));
-              }}
-            />
-          </Field>
-        ))}
-
         <p className="text-sm text-gray-600">
-          Escríbelos tal como existen en Siesa. Deja un campo vacío para quitar el código.
+          Escríbelos tal como existen en Siesa. Los opcionales se pueden dejar vacíos: la API pone
+          su valor.
         </p>
+
+        {SIESA_CODE_GROUPS.map((group) => (
+          <div
+            key={group.plan}
+            role="group"
+            aria-label={`Plano ${group.label}`}
+            className="space-y-4 border-t border-gray-200 pt-5"
+          >
+            <h3 className="m-0 text-xs font-bold tracking-wide text-gray-500 uppercase">
+              Plano {group.label}
+            </h3>
+            {group.fields.map((field) => (
+              <Field
+                key={field.key}
+                label={field.required ? field.label : `${field.label} (opcional)`}
+                hint={field.hint}
+                error={serverErrors[field.key] ?? localErrors[field.key]}
+              >
+                <Input
+                  mono
+                  value={values[field.key]}
+                  placeholder={
+                    field.apiDefault
+                      ? `Vacío: ${apiDefaultOf(field, values)}`
+                      : field.placeholder
+                  }
+                  aria-label={field.label}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setServerErrors((current) => ({ ...current, [field.key]: undefined }));
+                    setValues((current) => ({ ...current, [field.key]: value }));
+                  }}
+                />
+              </Field>
+            ))}
+          </div>
+        ))}
 
         {formError && <Notice tone="danger">{formError}</Notice>}
 

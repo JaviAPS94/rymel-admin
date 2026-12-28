@@ -375,6 +375,46 @@ describe("TypeDetailPage: códigos de Siesa", () => {
     ).toBeTruthy();
   });
 
+  it("agrupa por plano; los opcionales vacíos dicen qué pone la API", async () => {
+    renderPage("/types/1002?tab=siesa");
+    await loaded();
+    const card = siesaCard();
+    const parametros = within(card).getByRole("region", { name: "Plano Parámetros" });
+    expect(within(parametros).getByTestId("siesa-siesaWarehouse").textContent).toBe("RCAL");
+    expect(within(parametros).getByTestId("siesa-siesaSalesUnit").textContent).toBe(
+      "Lo pone la API: UND",
+    );
+    expect(within(card).getByTestId("siesa-siesaTaxGroup").textContent).toBe("Lo pone la API: 0001");
+    expect(within(card).getByTestId("siesa-siesaDescriptionCode").textContent).toBe(
+      "Lo pone la API: CV",
+    );
+  });
+
+  it("sin bodega avisa que falta, aunque los opcionales estén vacíos", async () => {
+    mocks.getTypes.mockResolvedValue([{ ...TRAFO, siesaWarehouse: null, siesaInventoryUnit: null }]);
+    renderPage("/types/1002?tab=siesa");
+    await loaded();
+    expect(
+      within(siesaCard()).getByText(
+        "Sin estos códigos no se puede matricular en Siesa. Falta: Bodega de asignación.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("guarda la bodega y un opcional del formulario", async () => {
+    mocks.updateType.mockResolvedValue(undefined);
+    const dialog = await openForm();
+    fireEvent.change(input(dialog, "Bodega de asignación"), { target: { value: " RPLT " } });
+    fireEvent.change(input(dialog, "Grupo impositivo"), { target: { value: "0048" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Guardar" }));
+    await waitFor(() =>
+      expect(mocks.updateType).toHaveBeenCalledWith(
+        1002,
+        expect.objectContaining({ siesaWarehouse: "RPLT", siesaTaxGroup: "0048" }),
+      ),
+    );
+  });
+
   it("guarda los códigos; vacío se manda como null", async () => {
     mocks.updateType.mockResolvedValue(undefined);
     const dialog = await openForm();
@@ -387,7 +427,12 @@ describe("TypeDetailPage: códigos de Siesa", () => {
       expect(mocks.updateType).toHaveBeenCalledWith(1002, {
         siesaInventoryType: "INV1430",
         siesaInventoryUnit: null,
+        siesaOrderUnit: null,
         siesaSerialConfig: "10",
+        siesaTaxGroup: null,
+        siesaWarehouse: "RCAL",
+        siesaSalesUnit: null,
+        siesaDescriptionCode: null,
       }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
