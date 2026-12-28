@@ -19,6 +19,7 @@ import { TypeListPage } from "@pages/TypeListPage";
 import { TypeDetailPage } from "@pages/TypeDetailPage";
 import { ElementFormatPage } from "@pages/ElementFormatPage";
 import { SiesaCriteriaPage } from "@pages/SiesaCriteriaPage";
+import { SiesaTechnicalFieldsPage } from "@pages/SiesaTechnicalFieldsPage";
 import { FieldSetListPage } from "@pages/FieldSetListPage";
 import { FieldSetEditorPage } from "@pages/FieldSetEditorPage";
 import { SubTypeAccessoriesPage } from "@pages/SubTypeAccessoriesPage";
@@ -129,6 +130,12 @@ const App = () => {
         <Route path="/types/:id/siesa-criteria">
           <ProtectedRoute roles={[Role.ADMIN]}>
             <SiesaCriteriaPage />
+          </ProtectedRoute>
+        </Route>
+
+        <Route path="/types/:id/siesa-technical-fields">
+          <ProtectedRoute roles={[Role.ADMIN]}>
+            <SiesaTechnicalFieldsPage />
           </ProtectedRoute>
         </Route>
 
