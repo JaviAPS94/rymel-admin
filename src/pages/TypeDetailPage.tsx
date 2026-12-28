@@ -403,6 +403,9 @@ export const TypeDetailPage = () => {
             onValueChange={(next) =>
               navigate(typeSectionHref(typeId, next as TypeSection), { replace: true })
             }
+            // rymel-ui le pone sombra flotante al primer hijo de la página; aquí sería un
+            // rectángulo detrás de las tarjetas redondeadas.
+            className="shadow-none!"
             listClassName="bg-white shadow-sm"
             items={[
               {
@@ -417,7 +420,7 @@ export const TypeDetailPage = () => {
                 label: <SectionLabel label="Formato del elemento" alert={alerts.formato} />,
                 icon: <IconTypography className="h-[18px] w-[18px]" />,
                 content: (
-                  <div className="grid items-start gap-5 xl:grid-cols-2">
+                  <div className="grid gap-5 xl:grid-cols-2 [&>section]:h-full">
                     <ElementFormatCard typeId={type.id} kind="SAP_REFERENCE" />
                     <ElementFormatCard typeId={type.id} kind="DESCRIPTION" />
                   </div>
@@ -430,7 +433,7 @@ export const TypeDetailPage = () => {
                 content: (
                   <div className="space-y-5">
                     <SiesaCodesCard type={type} />
-                    <div className="grid items-start gap-5 xl:grid-cols-2">
+                    <div className="grid gap-5 xl:grid-cols-2 [&>section]:h-full">
                       <SiesaCriteriaCard typeId={type.id} />
                       <SiesaTechnicalFieldsCard typeId={type.id} />
                     </div>

@@ -496,7 +496,7 @@ describe("TypeDetailPage: secciones", () => {
       })),
     );
     renderPage("/types/1002?tab=siesa");
-    fireEvent.click(await screen.findByRole("button", { name: "y 3 campos más" }));
+    fireEvent.click(await screen.findByRole("button", { name: "y 4 campos más" }));
     expect(location.history.at(-1)).toBe("/types/1002/siesa-technical-fields");
   });
 });

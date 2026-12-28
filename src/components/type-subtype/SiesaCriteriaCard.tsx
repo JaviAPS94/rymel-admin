@@ -3,7 +3,7 @@ import { IconAlertTriangle, IconArrowRight, IconListDetails } from '@tabler/icon
 import { Button as UIButton, Notice, SectionCard } from '@rymel/ui';
 import { useCriterionPlans, useTypeFields } from '@hooks/useSiesaCriteria';
 import { incompletePlans, originOf } from '@/utils/siesaCriteria';
-import { MoreItems, SUMMARY_LIMIT } from './MoreItems';
+import { SummaryList } from './SummaryList';
 
 /** Resumen de los criterios de Siesa del tipo, con enlace a su configuración. */
 export const SiesaCriteriaCard = ({ typeId }: { typeId: number }) => {
@@ -36,20 +36,18 @@ export const SiesaCriteriaCard = ({ typeId }: { typeId: number }) => {
       }
     >
       {plans.length > 0 ? (
-        <ul className="space-y-1 text-sm text-gray-700">
-          {plans.slice(0, SUMMARY_LIMIT).map((plan) => (
-            <li key={plan.id} data-testid={`criterion-${plan.plan}`}>
-              <span className="font-mono">{plan.plan}</span> · {plan.description}
-              <span className="ml-2 text-gray-500">{originOf(plan, labelOf)}</span>
-            </li>
-          ))}
-          <MoreItems
-            total={plans.length}
-            singular="plan"
-            plural="planes"
-            onClick={() => navigate(`/types/${typeId}/siesa-criteria`)}
-          />
-        </ul>
+        <SummaryList
+          rows={plans.map((plan) => ({
+            key: plan.id,
+            code: plan.plan,
+            name: plan.description,
+            origin: originOf(plan, labelOf),
+            testId: `criterion-${plan.plan}`,
+          }))}
+          singular="plan"
+          plural="planes"
+          onMore={() => navigate(`/types/${typeId}/siesa-criteria`)}
+        />
       ) : (
         !isLoading && (
           <p className="text-sm text-gray-600">

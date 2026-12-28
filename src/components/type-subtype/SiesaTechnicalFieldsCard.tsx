@@ -3,7 +3,7 @@ import { IconAlertTriangle, IconArrowRight, IconFileDescription } from '@tabler/
 import { Button as UIButton, Notice, SectionCard } from '@rymel/ui';
 import { useTechnicalElementFields, useTechnicalFields } from '@hooks/useSiesaTechnicalFields';
 import { missingRequired, originOf } from '@/utils/siesaTechnicalFields';
-import { MoreItems, SUMMARY_LIMIT } from './MoreItems';
+import { SummaryList } from './SummaryList';
 
 /** Resumen de las descripciones técnicas de Siesa del tipo, con enlace a su configuración. */
 export const SiesaTechnicalFieldsCard = ({ typeId }: { typeId: number }) => {
@@ -32,21 +32,18 @@ export const SiesaTechnicalFieldsCard = ({ typeId }: { typeId: number }) => {
       }
     >
       {fields.length > 0 ? (
-        <ul className="space-y-1 text-sm text-gray-700">
-          {fields.slice(0, SUMMARY_LIMIT).map((field) => (
-            <li key={field.id} data-testid={`technical-${field.siesaField}`}>
-              <span className="font-mono">{field.siesaField}</span>
-              {field.name !== field.siesaField && <> · {field.name}</>}
-              <span className="ml-2 text-gray-500">{originOf(field, labelOf)}</span>
-            </li>
-          ))}
-          <MoreItems
-            total={fields.length}
-            singular="campo"
-            plural="campos"
-            onClick={() => navigate(`/types/${typeId}/siesa-technical-fields`)}
-          />
-        </ul>
+        <SummaryList
+          rows={fields.map((field) => ({
+            key: field.id,
+            code: field.siesaField,
+            hint: field.name !== field.siesaField ? `${field.siesaField} · ${field.name}` : undefined,
+            origin: originOf(field, labelOf),
+            testId: `technical-${field.siesaField}`,
+          }))}
+          singular="campo"
+          plural="campos"
+          onMore={() => navigate(`/types/${typeId}/siesa-technical-fields`)}
+        />
       ) : (
         !isLoading && (
           <p className="text-sm text-gray-600">
