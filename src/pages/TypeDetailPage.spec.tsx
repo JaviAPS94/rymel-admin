@@ -45,6 +45,8 @@ vi.mock("@services/elementFormatService", () => ({ elementFormatService: sapMock
 
 const criteriaMocks = vi.hoisted(() => ({ list: vi.fn(), fields: vi.fn() }));
 vi.mock("@services/siesaCriteriaService", () => ({ siesaCriteriaService: criteriaMocks }));
+const technicalMocks = vi.hoisted(() => ({ list: vi.fn(), elementFields: vi.fn(), replace: vi.fn() }));
+vi.mock("@services/siesaTechnicalFieldsService", () => ({ siesaTechnicalFieldsService: technicalMocks }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@components/Layout", () => ({
   Layout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -52,8 +54,9 @@ vi.mock("@components/Layout", () => ({
 
 import { TypeDetailPage } from "./TypeDetailPage";
 
+let location: ReturnType<typeof memoryLocation>;
 const renderPage = (path = "/types/1002") => {
-  const location = memoryLocation({ path });
+  location = memoryLocation({ path, record: true });
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <Router hook={location.hook}>
@@ -94,6 +97,8 @@ beforeEach(() => {
   loadSapReferenceDefaults(sapMocks);
   criteriaMocks.list.mockResolvedValue([]);
   criteriaMocks.fields.mockResolvedValue([{ key: "phases", label: "Fases" }]);
+  technicalMocks.list.mockResolvedValue([]);
+  technicalMocks.elementFields.mockResolvedValue([]);
 });
 
 describe("TypeDetailPage: subtipos del tipo", () => {
@@ -299,7 +304,7 @@ describe("TypeDetailPage: borrar y restaurar", () => {
     sapMocks.list.mockImplementation(async (_typeId: number, kind: string) =>
       kind === "DESCRIPTION" ? [D1] : [format(2, 2, "DRAFT"), V1],
     );
-    renderPage();
+    renderPage("/types/1002?tab=formato");
     await loaded();
 
     const card = screen.getByText("Referencia SAP").closest("section") as HTMLElement;
@@ -316,7 +321,7 @@ describe("TypeDetailPage: borrar y restaurar", () => {
   });
 
   it("resume la descripción activa con su largo y lleva a su configuración", async () => {
-    renderPage();
+    renderPage("/types/1002?tab=formato");
     await loaded();
 
     const card = screen.getByText("Descripción").closest("section") as HTMLElement;
@@ -335,9 +340,9 @@ describe("TypeDetailPage: borrar y restaurar", () => {
 });
 
 describe("TypeDetailPage: códigos de Siesa", () => {
-  const siesaCard = () => screen.getByText("Siesa").closest("section") as HTMLElement;
+  const siesaCard = () => screen.getByRole("heading", { name: "Siesa" }).closest("section") as HTMLElement;
   const openForm = async () => {
-    renderPage();
+    renderPage("/types/1002?tab=siesa");
     await loaded();
     fireEvent.click(within(siesaCard()).getByRole("button", { name: "Editar códigos de Siesa" }));
     return screen.getByRole("dialog");
@@ -346,7 +351,7 @@ describe("TypeDetailPage: códigos de Siesa", () => {
     within(dialog).getByLabelText(new RegExp(`^${label}`)) as HTMLInputElement;
 
   it("muestra los tres códigos del tipo sin aviso cuando están completos", async () => {
-    renderPage();
+    renderPage("/types/1002?tab=siesa");
     await loaded();
 
     const card = siesaCard();
@@ -358,7 +363,7 @@ describe("TypeDetailPage: códigos de Siesa", () => {
 
   it("avisa qué falta cuando el tipo no tiene todos sus códigos", async () => {
     mocks.getTypes.mockResolvedValue([{ ...TRAFO, siesaInventoryType: null, siesaSerialConfig: null }]);
-    renderPage();
+    renderPage("/types/1002?tab=siesa");
     await loaded();
 
     const card = siesaCard();
@@ -428,7 +433,7 @@ describe("TypeDetailPage: criterios de Siesa", () => {
   });
 
   it("sin planes avisa que no se puede matricular Criterios", async () => {
-    renderPage();
+    renderPage("/types/1002?tab=siesa");
     await loaded();
     expect(await within(criteriaCard()).findByText(/Sin criterios no se puede matricular/)).toBeTruthy();
   });
@@ -438,12 +443,60 @@ describe("TypeDetailPage: criterios de Siesa", () => {
       plan(1, "01", "Clase de ítem"),
       plan(2, "09", "Número de fases del TD", { source: "ELEMENT_FIELD", fixedMajor: null, fieldKey: "phases" }),
     ]);
-    renderPage();
+    renderPage("/types/1002?tab=siesa");
     await loaded();
     const card = criteriaCard();
     expect((await within(card).findByTestId("criterion-01")).textContent).toContain("Fijo: PM");
     expect(within(card).getByTestId("criterion-09").textContent).toContain("Fases");
     expect(within(card).getByText(/Sin equivalencias: 09/)).toBeTruthy();
     within(card).getByRole("button", { name: "Configurar criterios de Siesa" });
+  });
+});
+
+describe("TypeDetailPage: secciones", () => {
+  const tab = (name: RegExp) => screen.getByRole("tab", { name });
+
+  it("abre en Subtipos con su contador y oculta las otras secciones", async () => {
+    renderPage();
+    await loaded();
+    expect(tab(/^Subtipos/).getAttribute("aria-selected")).toBe("true");
+    expect(tab(/^Subtipos/).textContent).toContain("6");
+    expect(screen.queryByRole("heading", { name: "Criterios de Siesa" })).toBeNull();
+  });
+
+  it("cambiar de pestaña la deja en la URL, y Subtipos la limpia", async () => {
+    renderPage();
+    await loaded();
+    fireEvent.click(tab(/^Siesa/));
+    expect(await screen.findByRole("heading", { name: "Criterios de Siesa" })).toBeTruthy();
+    expect(location.history.at(-1)).toBe("/types/1002?tab=siesa");
+    fireEvent.click(tab(/^Subtipos/));
+    expect(location.history.at(-1)).toBe("/types/1002");
+  });
+
+  it("marca Siesa cuando falta configurar algo, aunque la pestaña esté oculta", async () => {
+    renderPage();
+    await loaded();
+    // Sin criterios ni descripciones técnicas en los mocks.
+    await waitFor(() => expect(within(tab(/^Siesa/)).getByRole("img", { name: "con avisos" })).toBeTruthy());
+  });
+
+  it("no marca Formato cuando ambas estructuras están activas y sin borrador", async () => {
+    renderPage();
+    await loaded();
+    await waitFor(() => expect(sapMocks.list).toHaveBeenCalledTimes(2));
+    expect(within(tab(/^Formato/)).queryByRole("img", { name: "con avisos" })).toBeNull();
+  });
+
+  it("resume solo los primeros campos de la descripción técnica y enlaza al resto", async () => {
+    technicalMocks.list.mockResolvedValue(
+      Array.from({ length: 9 }, (_, i) => ({
+        id: i + 1, position: i, name: `Campo ${i + 1}`, siesaField: `C${i + 1}`, required: false,
+        source: "FIXED", fieldKey: null, fixedValue: "X",
+      })),
+    );
+    renderPage("/types/1002?tab=siesa");
+    fireEvent.click(await screen.findByRole("button", { name: "y 3 campos más" }));
+    expect(location.history.at(-1)).toBe("/types/1002/siesa-technical-fields");
   });
 });

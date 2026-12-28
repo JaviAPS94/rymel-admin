@@ -25,6 +25,7 @@ import {
   TableCard,
   Tag,
 } from '@rymel/ui';
+import { typeSectionHref } from '@/utils/typeSections';
 import { Layout } from '@components/Layout';
 import { SegmentStrip, type StripItem } from '@components/element-format/SegmentStrip';
 import { SegmentEditor } from '@components/element-format/SegmentEditor';
@@ -119,7 +120,7 @@ export const ElementFormatPage = ({ kind = 'SAP_REFERENCE' }: { kind?: ElementFo
   const [viewing, setViewing] = useState<ElementFormat | null>(null);
 
   const type = typesQuery.data?.find((candidate) => candidate.id === typeId);
-  const back = { label: type?.name ?? 'Tipo', href: `/types/${typeId}` };
+  const back = { label: type?.name ?? 'Tipo', href: typeSectionHref(typeId, 'formato') };
   const formats = formatsQuery.data ?? [];
   const active = formats.find((format) => format.status === 'ACTIVE');
   const draft = formats.find((format) => format.status === 'DRAFT');

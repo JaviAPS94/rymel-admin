@@ -24,6 +24,7 @@ import {
   SelectionBar,
   TableCard,
 } from '@rymel/ui';
+import { typeSectionHref } from '@/utils/typeSections';
 import { Layout } from '@components/Layout';
 import { useProductTypes } from '@hooks/useTypeSubtypes';
 import {
@@ -127,7 +128,7 @@ export const SiesaTechnicalFieldsPage = () => {
   const [notice, setNotice] = useState<string | null>(null);
 
   const type = typesQuery.data?.find((candidate) => candidate.id === typeId);
-  const backHref = `/types/${typeId}`;
+  const backHref = typeSectionHref(typeId, 'siesa');
 
   const load = (fields: TechnicalField[]) => {
     const next = fields.map(fromField);

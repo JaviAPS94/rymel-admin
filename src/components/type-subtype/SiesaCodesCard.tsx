@@ -29,11 +29,11 @@ export const SiesaCodesCard = ({ type }: { type: ProductTypeAdminItem }) => {
         </UIButton>
       }
     >
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+      <dl className="grid gap-4 text-sm sm:grid-cols-3">
         {SIESA_CODE_FIELDS.map((field) => (
-          <div key={field.key} className="contents">
+          <div key={field.key} className="space-y-1">
             <dt className="text-gray-600">{field.label}</dt>
-            <dd className="font-mono text-gray-900" data-testid={`siesa-${field.key}`}>
+            <dd className="font-mono text-base text-gray-900" data-testid={`siesa-${field.key}`}>
               {type[field.key] ?? <span className="font-sans text-gray-400">Sin asignar</span>}
             </dd>
           </div>

@@ -4,10 +4,11 @@ import type { TechnicalFieldInput } from '@/types/siesaTechnicalFields.types';
 
 const KEY = (typeId: number) => ['siesa-technical-fields', typeId] as const;
 
-export const useTechnicalFields = (typeId: number) =>
+export const useTechnicalFields = (typeId: number, enabled = true) =>
   useQuery({
     queryKey: KEY(typeId),
     queryFn: () => siesaTechnicalFieldsService.list(typeId),
+    enabled,
   });
 
 export const useTechnicalElementFields = (typeId: number) =>
