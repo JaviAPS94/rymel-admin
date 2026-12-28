@@ -404,8 +404,9 @@ export const TypeDetailPage = () => {
               navigate(typeSectionHref(typeId, next as TypeSection), { replace: true })
             }
             // rymel-ui le pone sombra flotante al primer hijo de la página; aquí sería un
-            // rectángulo detrás de las tarjetas redondeadas.
-            className="shadow-none!"
+            // rectángulo detrás de las tarjetas redondeadas. Las pestañas suben para que
+            // la primera tarjeta entre en la banda índigo, como en las demás pantallas.
+            className="-mt-7 shadow-none! [&>[role=tabpanel]]:mt-4"
             listClassName="bg-white shadow-sm"
             items={[
               {
