@@ -340,15 +340,7 @@ describe("TypeDetailPage: borrar y restaurar", () => {
 });
 
 describe("TypeDetailPage: códigos de Siesa", () => {
-  const siesaCard = () => screen.getByRole("heading", { name: "Siesa" }).closest("section") as HTMLElement;
-  const openForm = async () => {
-    renderPage("/types/1002?tab=siesa");
-    await loaded();
-    fireEvent.click(within(siesaCard()).getByRole("button", { name: "Editar códigos de Siesa" }));
-    return screen.getByRole("dialog");
-  };
-  const input = (dialog: HTMLElement, label: string) =>
-    within(dialog).getByLabelText(new RegExp(`^${label}`)) as HTMLInputElement;
+  const siesaCard = () => screen.getByRole("heading", { name: "Valores fijos" }).closest("section") as HTMLElement;
 
   it("muestra los tres códigos del tipo sin aviso cuando están completos", async () => {
     renderPage("/types/1002?tab=siesa");
@@ -385,9 +377,10 @@ describe("TypeDetailPage: códigos de Siesa", () => {
       "Lo pone la API: UND",
     );
     expect(within(card).getByTestId("siesa-siesaTaxGroup").textContent).toBe("Lo pone la API: 0001");
-    expect(within(card).getByTestId("siesa-siesaDescriptionCode").textContent).toBe(
-      "Lo pone la API: CV",
-    );
+    expect(
+      within(screen.getByRole("heading", { name: "Descripciones técnicas" }).closest("section") as HTMLElement)
+        .getByTestId("siesa-siesaDescriptionCode").textContent,
+    ).toBe("Lo pone la API: CV");
   });
 
   it("sin bodega avisa que falta, aunque los opcionales estén vacíos", async () => {
@@ -401,78 +394,25 @@ describe("TypeDetailPage: códigos de Siesa", () => {
     ).toBeTruthy();
   });
 
-  it("guarda la bodega y un opcional del formulario", async () => {
-    mocks.updateType.mockResolvedValue(undefined);
-    const dialog = await openForm();
-    fireEvent.change(input(dialog, "Bodega de asignación"), { target: { value: " RPLT " } });
-    fireEvent.change(input(dialog, "Grupo impositivo"), { target: { value: "0048" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Guardar" }));
-    await waitFor(() =>
-      expect(mocks.updateType).toHaveBeenCalledWith(
-        1002,
-        expect.objectContaining({ siesaWarehouse: "RPLT", siesaTaxGroup: "0048" }),
-      ),
-    );
+  it("Configurar lleva a la página de valores fijos", async () => {
+    renderPage("/types/1002?tab=siesa");
+    await loaded();
+    fireEvent.click(within(siesaCard()).getByRole("button", { name: "Configurar valores fijos de Siesa" }));
+    expect(location.history.at(-1)).toBe("/types/1002/siesa-fixed-values");
   });
 
-  it("guarda los códigos; vacío se manda como null", async () => {
-    mocks.updateType.mockResolvedValue(undefined);
-    const dialog = await openForm();
-
-    fireEvent.change(input(dialog, "Configuración de serial"), { target: { value: "10" } });
-    fireEvent.change(input(dialog, "Unidad de inventario"), { target: { value: "  " } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Guardar" }));
-
-    await waitFor(() =>
-      expect(mocks.updateType).toHaveBeenCalledWith(1002, {
-        siesaInventoryType: "INV1430",
-        siesaInventoryUnit: null,
-        siesaOrderUnit: null,
-        siesaSerialConfig: "10",
-        siesaTaxGroup: null,
-        siesaWarehouse: "RCAL",
-        siesaSalesUnit: null,
-        siesaDescriptionCode: null,
-      }),
-    );
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  });
-
-  it("no deja guardar un código con espacios o demasiado largo", async () => {
-    const dialog = await openForm();
-
-    fireEvent.change(input(dialog, "Tipo de inventario"), { target: { value: "INV 1430" } });
-    fireEvent.change(input(dialog, "Unidad de inventario"), { target: { value: "UNIDA" } });
-
-    expect(within(dialog).getByText("Solo letras sin tilde y números, sin espacios")).toBeTruthy();
-    expect(within(dialog).getByText("Máximo 4 caracteres")).toBeTruthy();
-    expect(
-      (within(dialog).getByRole("button", { name: "Guardar" }) as HTMLButtonElement).disabled,
-    ).toBe(true);
-    expect(mocks.updateType).not.toHaveBeenCalled();
-  });
-
-  it("muestra el error del servidor junto a su campo", async () => {
-    mocks.updateType.mockRejectedValue({
-      response: {
-        status: 400,
-        data: {
-          message: "Validation failed",
-          errors: { siesaInventoryType: ["Tipo de inventario: máximo 14 caracteres"] },
-        },
-      },
-    });
-    const dialog = await openForm();
-
-    fireEvent.click(within(dialog).getByRole("button", { name: "Guardar" }));
-
-    expect(await within(dialog).findByText("Tipo de inventario: máximo 14 caracteres")).toBeTruthy();
-    expect(screen.getByRole("dialog")).toBeTruthy();
+  it("el código de descripción técnica va en la tarjeta de su plano", async () => {
+    mocks.getTypes.mockResolvedValue([{ ...TRAFO, siesaDescriptionCode: "CV2" }]);
+    renderPage("/types/1002?tab=siesa");
+    await loaded();
+    expect(within(siesaCard()).queryByTestId("siesa-siesaDescriptionCode")).toBeNull();
+    const technical = screen.getByRole("heading", { name: "Descripciones técnicas" }).closest("section") as HTMLElement;
+    expect(within(technical).getByTestId("siesa-siesaDescriptionCode").textContent).toBe("CV2");
   });
 });
 
 describe("TypeDetailPage: criterios de Siesa", () => {
-  const criteriaCard = () => screen.getByText("Criterios de Siesa").closest("section") as HTMLElement;
+  const criteriaCard = () => screen.getByRole("heading", { name: "Criterios" }).closest("section") as HTMLElement;
   const plan = (id: number, code: string, description: string, extra: object = {}) => ({
     id, typeId: 1002, plan: code, description, position: id, source: "FIXED", fixedMajor: "PM", fieldKey: null, equivalences: [], ...extra,
   });
@@ -506,14 +446,14 @@ describe("TypeDetailPage: secciones", () => {
     await loaded();
     expect(tab(/^Subtipos/).getAttribute("aria-selected")).toBe("true");
     expect(tab(/^Subtipos/).textContent).toContain("6");
-    expect(screen.queryByRole("heading", { name: "Criterios de Siesa" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Criterios" })).toBeNull();
   });
 
   it("cambiar de pestaña la deja en la URL, y Subtipos la limpia", async () => {
     renderPage();
     await loaded();
     fireEvent.click(tab(/^Siesa/));
-    expect(await screen.findByRole("heading", { name: "Criterios de Siesa" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Criterios" })).toBeTruthy();
     expect(location.history.at(-1)).toBe("/types/1002?tab=siesa");
     fireEvent.click(tab(/^Subtipos/));
     expect(location.history.at(-1)).toBe("/types/1002");

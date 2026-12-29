@@ -11,7 +11,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Route, Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
-import { loadDefaults } from "./typeSubtype.fixtures";
+import { TRAFO, loadDefaults } from "./typeSubtype.fixtures";
 
 const typeMocks = vi.hoisted(() => ({
   getTypes: vi.fn(), getSubTypes: vi.fn(), getFields: vi.fn(), getDesignTypes: vi.fn(),
@@ -144,5 +144,35 @@ describe("SiesaTechnicalFieldsPage", () => {
     expect(await screen.findByText(/sin guardar: Altura usan campos del elemento/)).toBeTruthy();
     expect(mocks.replace).not.toHaveBeenCalled();
     expect(saveBar()).toBeTruthy();
+  });
+
+  it("edita el código de descripción y lo guarda en el tipo, sin tocar los campos", async () => {
+    typeMocks.updateType.mockResolvedValue(undefined);
+    renderPage();
+    const code = (await screen.findByRole("textbox", { name: "Código de descripción técnica" })) as HTMLInputElement;
+    expect(code.placeholder).toBe("Vacío: CV");
+    fireEvent.change(code, { target: { value: " CV2 " } });
+    fireEvent.click(saveBar());
+    await waitFor(() =>
+      expect(typeMocks.updateType).toHaveBeenCalledWith(1002, { siesaDescriptionCode: "CV2" }),
+    );
+    expect(mocks.replace).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Guardar cambios" })).toBeNull());
+  });
+
+  it("vaciar el código lo manda como null; uno inválido no deja guardar", async () => {
+    typeMocks.getTypes.mockResolvedValue([{ ...TRAFO, siesaDescriptionCode: "CV2" }]);
+    typeMocks.updateType.mockResolvedValue(undefined);
+    renderPage();
+    const code = (await screen.findByRole("textbox", { name: "Código de descripción técnica" })) as HTMLInputElement;
+    await waitFor(() => expect(code.value).toBe("CV2"));
+    fireEvent.change(code, { target: { value: "C V" } });
+    expect(screen.getByText("Solo letras sin tilde y números, sin espacios")).toBeTruthy();
+    expect((saveBar() as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(code, { target: { value: "" } });
+    fireEvent.click(saveBar());
+    await waitFor(() =>
+      expect(typeMocks.updateType).toHaveBeenCalledWith(1002, { siesaDescriptionCode: null }),
+    );
   });
 });

@@ -26,7 +26,7 @@ import {
 } from '@rymel/ui';
 import { typeSectionHref } from '@/utils/typeSections';
 import { Layout } from '@components/Layout';
-import { useProductTypes } from '@hooks/useTypeSubtypes';
+import { useProductTypes, useUpdateProductType } from '@hooks/useTypeSubtypes';
 import {
   useReplaceTechnicalFields,
   useTechnicalElementFields,
@@ -36,6 +36,7 @@ import { siesaTechnicalFieldsService } from '@services/siesaTechnicalFieldsServi
 import { apiErrorMessage } from '@hooks/usePhantomProcesses';
 import { plural } from '@/utils/listing';
 import { SOURCE_OPTIONS, missingRequired, needsField } from '@/utils/siesaTechnicalFields';
+import { DESCRIPTION_CODE_FIELD, siesaCodeError } from '@/utils/siesaCodes';
 import type {
   TechnicalField,
   TechnicalFieldInput,
@@ -108,9 +109,9 @@ const problemsOf = (error: unknown): TechnicalFieldProblem[] =>
     ?.problems ?? [];
 
 /**
- * Campos de la descripción técnica de Siesa de un tipo (change
- * `siesa-technical-fields`): qué se envía, con qué nombre de Siesa, en qué
- * orden y de dónde sale cada dato.
+ * Plano Descripciones técnicas de Siesa de un tipo (changes
+ * `siesa-technical-fields` y `siesa-fixed-values`): su código y qué campos se
+ * envían, con qué nombre de Siesa, en qué orden y de dónde sale cada dato.
  */
 export const SiesaTechnicalFieldsPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -120,6 +121,9 @@ export const SiesaTechnicalFieldsPage = () => {
   const fieldsQuery = useTechnicalFields(typeId);
   const { data: elementFields = [] } = useTechnicalElementFields(typeId);
   const replace = useReplaceTechnicalFields(typeId);
+  const updateType = useUpdateProductType();
+  const [code, setCode] = useState<string | null>(null);
+  const [savedCode, setSavedCode] = useState('');
   const [rows, setRows] = useState<DraftRow[] | null>(null);
   const [saved, setSaved] = useState('');
   const [problems, setProblems] = useState<TechnicalFieldProblem[]>([]);
@@ -129,6 +133,18 @@ export const SiesaTechnicalFieldsPage = () => {
 
   const type = typesQuery.data?.find((candidate) => candidate.id === typeId);
   const backHref = typeSectionHref(typeId, 'siesa');
+
+  useEffect(() => {
+    if (type && code === null) {
+      setCode(type.siesaDescriptionCode ?? '');
+      setSavedCode(type.siesaDescriptionCode ?? '');
+    }
+  }, [type, code]);
+
+  const codeValue = (code ?? '').trim();
+  const codeError = siesaCodeError('siesaDescriptionCode', code ?? '');
+  const codeDirty = code !== null && codeValue !== savedCode;
+  const saving = replace.isPending || updateType.isPending;
 
   const load = (fields: TechnicalField[]) => {
     const next = fields.map(fromField);
@@ -142,17 +158,19 @@ export const SiesaTechnicalFieldsPage = () => {
   }, [fieldsQuery.data]);
 
   const list = useMemo(() => rows ?? [], [rows]);
-  const isDirty = rows !== null && snapshot(list) !== saved;
+  const rowsDirty = rows !== null && snapshot(list) !== saved;
+  const isDirty = rowsDirty || codeDirty;
   const missing = missingRequired(list);
   /** Filas nuevas, cambiadas o quitadas respecto de lo guardado (un reorden cuenta como 1). */
-  const pendingCount = useMemo(() => {
-    if (!isDirty) return 0;
+  const rowsPending = useMemo(() => {
+    if (!rowsDirty) return 0;
     const was = (JSON.parse(saved || '[]') as unknown[]).map((row) => JSON.stringify(row));
     const now = (JSON.parse(snapshot(list)) as unknown[]).map((row) => JSON.stringify(row));
     const added = now.filter((row) => !was.includes(row)).length;
     const removed = was.filter((row) => !now.includes(row)).length;
     return Math.max(added, removed, 1);
-  }, [isDirty, list, saved]);
+  }, [rowsDirty, list, saved]);
+  const pendingCount = rowsPending + (codeDirty ? 1 : 0);
 
   useEffect(() => {
     const handler = (event: BeforeUnloadEvent) => {
@@ -207,12 +225,41 @@ export const SiesaTechnicalFieldsPage = () => {
     setProblems([]);
   };
 
-  /** Guarda la lista completa. Si falla, queda en pantalla sin guardar, con los errores en sus filas. */
+  /**
+   * Guarda el código, si cambió, y la lista completa. Si falla, queda en
+   * pantalla sin guardar, con los errores en sus filas.
+   */
   const persist = (next: DraftRow[], onSaved?: () => void) => {
     setFormError(null);
     const local = localProblems(next);
     if (local.length) {
       setProblems(local);
+      return;
+    }
+    if (codeError) return;
+    if (codeDirty) {
+      updateType.mutate(
+        // Vacío = sin código: el back guarda NULL y la API pone CV.
+        { id: typeId, data: { siesaDescriptionCode: codeValue || null } },
+        {
+          onSuccess: () => {
+            setCode(codeValue);
+            setSavedCode(codeValue);
+            saveRows(next, onSaved);
+          },
+          onError: (err) =>
+            setFormError(apiErrorMessage(err, 'No se pudo guardar el código de descripción')),
+        },
+      );
+      return;
+    }
+    saveRows(next, onSaved);
+  };
+
+  const saveRows = (next: DraftRow[], onSaved?: () => void) => {
+    if (snapshot(next) === saved) {
+      setProblems([]);
+      onSaved?.();
       return;
     }
     replace.mutate(next.map(toInput), {
@@ -274,6 +321,7 @@ export const SiesaTechnicalFieldsPage = () => {
 
   const discard = () => {
     if (fieldsQuery.data) load(fieldsQuery.data);
+    setCode(savedCode);
     setProblems([]);
     setFormError(null);
   };
@@ -311,7 +359,7 @@ export const SiesaTechnicalFieldsPage = () => {
         icon={<IconFileDescription className="h-6 w-6" />}
         eyebrow="Descripciones técnicas de Siesa"
         title={type.name}
-        description="Qué campos lleva la descripción técnica de los productos de este tipo, con qué nombre los espera Siesa, en qué orden se envían y de dónde sale cada dato."
+        description="El código y los campos de la descripción técnica de los productos de este tipo: con qué nombre los espera Siesa, en qué orden se envían y de dónde sale cada dato."
         meta={
           <>
             <HeaderChip>{plural(list.length, 'campo', 'campos')}</HeaderChip>
@@ -321,13 +369,39 @@ export const SiesaTechnicalFieldsPage = () => {
       />
 
       <Page className="space-y-5">
+        <Card as="section" className="space-y-4" aria-label="Código de descripción técnica">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">Código</h2>
+            <p className="text-sm text-gray-600">
+              Va en el plano junto con los campos. Si se deja vacío, la API pone{' '}
+              {DESCRIPTION_CODE_FIELD.apiDefault} (Datos Básicos Convencionales).
+            </p>
+          </div>
+          <Field
+            label={`${DESCRIPTION_CODE_FIELD.label} (opcional)`}
+            error={codeError}
+            className="max-w-xs"
+          >
+            <Input
+              mono
+              value={code ?? ''}
+              placeholder={`Vacío: ${DESCRIPTION_CODE_FIELD.apiDefault}`}
+              aria-label={DESCRIPTION_CODE_FIELD.label}
+              invalid={!!codeError}
+              onChange={(event) => {
+                setCode(event.target.value);
+                setFormError(null);
+              }}
+            />
+          </Field>
+        </Card>
+
         <Card as="section" className="space-y-4" aria-label="Campos de la descripción técnica">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-gray-900">Campos</h2>
               <p className="text-sm text-gray-600">
-                Se envían a Siesa en este orden, todos en una sola solicitud. El código CV lo pone la
-                API.
+                Se envían a Siesa en este orden, todos en una sola solicitud.
               </p>
             </div>
             <div className="flex flex-wrap items-end gap-2">
@@ -345,7 +419,7 @@ export const SiesaTechnicalFieldsPage = () => {
                   <UIButton
                     variant="secondary"
                     icon={<IconCopy className="h-4 w-4" />}
-                    disabled={copyFrom == null || replace.isPending}
+                    disabled={copyFrom == null || saving}
                     onClick={copy}
                   >
                     Copiar
@@ -519,13 +593,18 @@ export const SiesaTechnicalFieldsPage = () => {
           <SelectionBar
             count={pendingCount}
             label={pendingCount === 1 ? 'cambio sin guardar' : 'cambios sin guardar'}
-            hint="Campos, nombres, orígenes u orden"
+            hint="Código, campos, nombres, orígenes u orden"
             actions={
               <>
-                <UIButton variant="outlineLight" disabled={replace.isPending} onClick={discard}>
+                <UIButton variant="outlineLight" disabled={saving} onClick={discard}>
                   Descartar
                 </UIButton>
-                <UIButton variant="accent" loading={replace.isPending} onClick={() => persist(list)}>
+                <UIButton
+                  variant="accent"
+                  loading={saving}
+                  disabled={!!codeError}
+                  onClick={() => persist(list)}
+                >
                   Guardar cambios
                 </UIButton>
               </>

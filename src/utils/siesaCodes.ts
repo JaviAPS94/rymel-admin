@@ -119,6 +119,20 @@ export const SIESA_CODE_GROUPS = (Object.keys(SIESA_PLAN_LABEL) as SiesaCodePlan
   }),
 );
 
+/**
+ * Los valores fijos que se configuran juntos: General y Parámetros. El código
+ * de descripción técnica se configura con los campos de su propio plano.
+ */
+export const SIESA_FIXED_VALUE_GROUPS = SIESA_CODE_GROUPS.filter(
+  (group) => group.plan !== 'DESC_TECNICAS',
+);
+
+export const SIESA_FIXED_VALUE_FIELDS = SIESA_FIXED_VALUE_GROUPS.flatMap((group) => group.fields);
+
+export const DESCRIPTION_CODE_FIELD = SIESA_CODE_FIELDS.find(
+  (field) => field.key === 'siesaDescriptionCode',
+)!;
+
 /** Lo que pondrá la API si el campo queda vacío, con los demás valores del tipo. */
 export const apiDefaultOf = (field: SiesaCodeField, codes: Partial<SiesaCodes>): string | undefined =>
   field.key === 'siesaOrderUnit'

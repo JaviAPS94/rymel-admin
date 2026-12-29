@@ -9,6 +9,9 @@
 - [x] 2.2 Tarjeta y formulario agrupados por plano
 - [x] 2.3 Solo los obligatorios cuentan como faltantes
 - [x] 2.4 Pruebas y build
+- [x] 2.5 Valores fijos (General y Parámetros) en su propia página `/types/:id/siesa-fixed-values`, con «Configurar» como las otras tarjetas; se borra el modal
+- [x] 2.6 El código de descripción técnica se edita y se muestra con los campos de su plano
+- [x] 2.7 Títulos de la pestaña Siesa sin repetir «Siesa»: Valores fijos, Criterios, Descripciones técnicas
 
 ## 3. Verificación
 - [x] 3.1 Vista previa del diseño 29 en un servidor temporal

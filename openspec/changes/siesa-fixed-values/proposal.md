@@ -29,6 +29,6 @@ La bodega de asignación de Parámetros (`RCAL`) estaba escrita en el código. A
   - el tipo, con su entidad, el DTO, `siesa-codes.ts` y el controlador;
   - la migración `1790100000000-type-siesa-fixed-values`;
   - `general-finished-good.ts`, `parameters.plan.ts`, `technical-descriptions.plan.ts`, `siesa-constants.ts` y `siesa-responses.ts`, con sus pruebas.
-- **project-admin:** `siesaCodes.ts`, los tipos, `SiesaCodesCard`, `SiesaCodesFormModal` y las pruebas de la vista del tipo.
+- **project-admin:** `siesaCodes.ts`, los tipos, `SiesaCodesCard`, la página `SiesaFixedValuesPage` (reemplaza al modal `SiesaCodesFormModal`), el código de descripción en `SiesaTechnicalFieldsPage` y su tarjeta, y las pruebas.
 - **project-front:** sin cambios. El origen «Tipo» y «Lo pone la API» ya existían.
 - El elemento 3051 envía el mismo cuerpo que antes.

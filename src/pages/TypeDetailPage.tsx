@@ -436,7 +436,7 @@ export const TypeDetailPage = () => {
                     <SiesaCodesCard type={type} />
                     <div className="grid gap-5 xl:grid-cols-2 [&>section]:h-full">
                       <SiesaCriteriaCard typeId={type.id} />
-                      <SiesaTechnicalFieldsCard typeId={type.id} />
+                      <SiesaTechnicalFieldsCard typeId={type.id} descriptionCode={type.siesaDescriptionCode} />
                     </div>
                   </div>
                 ),

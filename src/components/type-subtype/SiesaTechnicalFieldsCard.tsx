@@ -3,10 +3,20 @@ import { IconAlertTriangle, IconArrowRight, IconFileDescription } from '@tabler/
 import { Button as UIButton, Notice, SectionCard } from '@rymel/ui';
 import { useTechnicalElementFields, useTechnicalFields } from '@hooks/useSiesaTechnicalFields';
 import { missingRequired, originOf } from '@/utils/siesaTechnicalFields';
+import { DESCRIPTION_CODE_FIELD } from '@/utils/siesaCodes';
 import { SummaryList } from './SummaryList';
 
-/** Resumen de las descripciones técnicas de Siesa del tipo, con enlace a su configuración. */
-export const SiesaTechnicalFieldsCard = ({ typeId }: { typeId: number }) => {
+/**
+ * Resumen del plano Descripciones técnicas del tipo: su código y sus campos,
+ * con enlace a su configuración.
+ */
+export const SiesaTechnicalFieldsCard = ({
+  typeId,
+  descriptionCode,
+}: {
+  typeId: number;
+  descriptionCode?: string | null;
+}) => {
   const [, navigate] = useLocation();
   const { data: fields = [], isLoading } = useTechnicalFields(typeId);
   const { data: elementFields = [] } = useTechnicalElementFields(typeId);
@@ -16,7 +26,7 @@ export const SiesaTechnicalFieldsCard = ({ typeId }: { typeId: number }) => {
   return (
     <SectionCard
       icon={<IconFileDescription />}
-      title="Descripciones técnicas de Siesa"
+      title="Descripciones técnicas"
       description={
         isLoading ? 'Cargando…' : fields.length ? `${fields.length} campos` : 'Sin campos configurados'
       }
@@ -31,6 +41,16 @@ export const SiesaTechnicalFieldsCard = ({ typeId }: { typeId: number }) => {
         </UIButton>
       }
     >
+      <dl className="m-0 mb-4 flex items-baseline justify-between gap-4 border-b border-gray-100 pb-4 text-sm">
+        <dt className="text-gray-600">{DESCRIPTION_CODE_FIELD.label}</dt>
+        <dd className="m-0 text-right" data-testid="siesa-siesaDescriptionCode">
+          {descriptionCode ? (
+            <span className="font-mono text-gray-900">{descriptionCode}</span>
+          ) : (
+            <span className="text-gray-500">Lo pone la API: {DESCRIPTION_CODE_FIELD.apiDefault}</span>
+          )}
+        </dd>
+      </dl>
       {fields.length > 0 ? (
         <SummaryList
           rows={fields.map((field) => ({

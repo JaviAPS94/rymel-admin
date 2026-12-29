@@ -1,40 +1,40 @@
-import { useState } from 'react';
-import { IconAlertTriangle, IconBuildingWarehouse, IconEdit } from '@tabler/icons-react';
+import { useLocation } from 'wouter';
+import { IconAlertTriangle, IconArrowRight, IconBuildingWarehouse } from '@tabler/icons-react';
 import { Button as UIButton, Notice, SectionCard } from '@rymel/ui';
-import { SIESA_CODE_GROUPS, apiDefaultOf, missingSiesaCodes } from '@/utils/siesaCodes';
+import { SIESA_FIXED_VALUE_GROUPS, apiDefaultOf, missingSiesaCodes } from '@/utils/siesaCodes';
 import type { ProductTypeAdminItem } from '@/types/typeSubtype.types';
-import { SiesaCodesFormModal } from './SiesaCodesFormModal';
 
 /**
- * Códigos y valores fijos de Siesa del tipo, por plano: los usan General,
- * Parámetros y Descripciones técnicas al matricular cualquier producto de este
- * tipo. Un opcional vacío lo pone la API (change `siesa-fixed-values`).
+ * Valores fijos de Siesa del tipo, por plano: los usan General y Parámetros al
+ * matricular cualquier producto de este tipo. Un opcional vacío lo pone la API
+ * (change `siesa-fixed-values`). El código de descripción técnica va con los
+ * campos de su plano.
  */
 export const SiesaCodesCard = ({ type }: { type: ProductTypeAdminItem }) => {
-  const [editing, setEditing] = useState(false);
+  const [, navigate] = useLocation();
   const missing = missingSiesaCodes(type);
 
   return (
     <SectionCard
       icon={<IconBuildingWarehouse />}
-      title="Siesa"
-      description="Códigos y valores fijos que se envían en los planos de este tipo"
+      title="Valores fijos"
+      description="Lo que va igual en todos los productos del tipo"
       actions={
         <UIButton
           variant="secondary"
-          icon={<IconEdit className="h-[18px] w-[18px]" />}
-          onClick={() => setEditing(true)}
-          aria-label="Editar códigos de Siesa"
+          icon={<IconArrowRight className="h-[18px] w-[18px]" />}
+          onClick={() => navigate(`/types/${type.id}/siesa-fixed-values`)}
+          aria-label="Configurar valores fijos de Siesa"
         >
-          Editar
+          Configurar
         </UIButton>
       }
     >
-      <div className="grid gap-6 lg:grid-cols-3">
-        {SIESA_CODE_GROUPS.map((group) => (
+      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-2">
+        {SIESA_FIXED_VALUE_GROUPS.map((group) => (
           <section key={group.plan} aria-label={`Plano ${group.label}`} className="space-y-3">
             <h3 className="m-0 text-xs font-bold tracking-wide text-gray-500 uppercase">
-              {group.label}
+              Plano {group.label}
             </h3>
             <dl className="m-0 space-y-2 text-sm">
               {group.fields.map((field) => (
@@ -64,7 +64,6 @@ export const SiesaCodesCard = ({ type }: { type: ProductTypeAdminItem }) => {
           </Notice>
         </div>
       )}
-      {editing && <SiesaCodesFormModal type={type} onClose={() => setEditing(false)} />}
     </SectionCard>
   );
 };

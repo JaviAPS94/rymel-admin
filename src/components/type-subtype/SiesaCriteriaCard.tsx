@@ -16,7 +16,7 @@ export const SiesaCriteriaCard = ({ typeId }: { typeId: number }) => {
   return (
     <SectionCard
       icon={<IconListDetails />}
-      title="Criterios de Siesa"
+      title="Criterios"
       description={
         isLoading
           ? 'Cargando…'
