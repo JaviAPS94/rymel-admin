@@ -18,4 +18,4 @@
 ## 4. Verificación
 
 - [x] 4.1 Capturas en servidores temporales
-- [ ] 4.2 Validación del usuario
+- [x] 4.2 Validación del usuario
