@@ -8,4 +8,4 @@
 ## 2. Verificación
 
 - [x] 2.1 Capturas en el cliente temporal
-- [ ] 2.2 Validación del usuario
+- [x] 2.2 Validación del usuario
