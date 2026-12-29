@@ -30,6 +30,25 @@ describe("elementFieldRules", () => {
     expect(validateElementFields(fields).problems.map((p) => p.path)).toEqual(["fields[0].value"]);
   });
 
+  it("acepta Fases como selección con valores numéricos y rechaza opciones repetidas", () => {
+    const phases = {
+      ...REAL_FIELDS[0],
+      type: "select",
+      valueType: "number",
+      validations: undefined,
+      options: [
+        { label: "1 · Monofásico", value: "1" },
+        { label: "3 · Trifásico", value: "3" },
+      ],
+    };
+    const ok = REAL_FIELDS.map((f, i) => (i === 0 ? phases : f));
+    expect(validateElementFields(ok).problems).toEqual([]);
+    const repeated = REAL_FIELDS.map((f, i) =>
+      i === 0 ? { ...phases, options: [...phases.options, { label: "Uno", value: "1" }] } : f,
+    );
+    expect(validateElementFields(repeated).problems.map((p) => p.path)).toEqual(["fields[0].options[2].value"]);
+  });
+
   it.runIf(!!BACK)("es la misma regla que la del servidor", () => {
     expect(bodyOf(HERE)).toBe(bodyOf(BACK));
   });

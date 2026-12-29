@@ -166,6 +166,9 @@ export interface TemplateRevision {
 export interface ElementField {
   key: string;
   label: string;
+  /** En un campo de selección, el tipo de su valor (`number` o `string`). */
   type: string;
   description?: string;
+  /** Solo en un campo de selección. */
+  options?: { label: string; value: string }[];
 }

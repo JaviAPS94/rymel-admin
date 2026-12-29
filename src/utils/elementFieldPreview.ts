@@ -54,6 +54,11 @@ const stringMessages = (name: string, value: string, v: StringValidations): stri
 /** Mensaje de la vista previa para lo escrito; vacío si no hay nada que decir. */
 export const previewMessage = (field: ElementFieldDefinition, raw: string): string => {
   if (raw.trim() === '') return 'Este campo no puede ser vacío.';
+  if (field.type === 'select') {
+    return field.options?.some((option) => option.value === raw)
+      ? ''
+      : `${field.label} debe ser una de sus opciones.`;
+  }
   if (!field.validations) return '';
   if (field.type === 'number') {
     return numberMessages(field.label, Number(raw), field.validations as NumberValidations).join(' ');

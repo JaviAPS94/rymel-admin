@@ -8,8 +8,16 @@ import type {
   ElementFieldType,
   FieldProblem,
   NumberValidations,
+  SelectValueType,
   StringValidations,
 } from '@/types/elementField.types';
+
+/** Una opción de un campo de selección, en pantalla. */
+export interface DraftOption {
+  uid: string;
+  label: string;
+  value: string;
+}
 
 export interface DraftValidations {
   positives: boolean;
@@ -35,10 +43,19 @@ export interface DraftField {
   sapReference: boolean;
   descriptionInfo: string;
   v: DraftValidations;
+  /** Solo en `select`: el tipo del valor que se guarda y las opciones. */
+  valueType: SelectValueType;
+  options: DraftOption[];
 }
 
 let counter = 0;
 const nextUid = () => `f${++counter}`;
+
+export const newOption = (label = '', value = ''): DraftOption => ({
+  uid: nextUid(),
+  label,
+  value,
+});
 
 export const emptyValidations = (): DraftValidations => ({
   positives: false,
@@ -65,6 +82,8 @@ export const newDraft = (taken: string[]): DraftField => {
     sapReference: false,
     descriptionInfo: '',
     v: emptyValidations(),
+    valueType: 'string',
+    options: [],
   };
 };
 
@@ -77,7 +96,7 @@ export const toDraft = (field: ElementFieldDefinition): DraftField => {
     uid: nextUid(),
     key: field.key ?? '',
     label: field.label ?? '',
-    type: field.type === 'number' ? 'number' : 'string',
+    type: field.type === 'number' || field.type === 'select' ? field.type : 'string',
     value: text(field.value),
     sapReference: field.sapReference === true,
     descriptionInfo: field.descriptionInfo ?? '',
@@ -93,6 +112,10 @@ export const toDraft = (field: ElementFieldDefinition): DraftField => {
       pattern: n.pattern ?? '',
       group: (n.group ?? []).map(String),
     },
+    valueType: field.valueType === 'number' ? 'number' : 'string',
+    options: (field.options ?? []).map((option) =>
+      newOption(text(option.label), text(option.value)),
+    ),
   };
 };
 
@@ -102,6 +125,21 @@ const num = (value: string): number | undefined =>
 
 /** Lo que se envía (y se valida) por cada campo. */
 export const toRaw = (draft: DraftField): Record<string, unknown> => {
+  if (draft.type === 'select') {
+    return {
+      key: draft.key.trim(),
+      label: draft.label.trim(),
+      type: 'select',
+      valueType: draft.valueType,
+      options: draft.options.map((option) => ({
+        label: option.label.trim(),
+        value: option.value.trim(),
+      })),
+      ...(draft.value.trim() === '' ? {} : { value: draft.value.trim() }),
+      sapReference: draft.sapReference,
+      ...(draft.descriptionInfo.trim() ? { descriptionInfo: draft.descriptionInfo.trim() } : {}),
+    };
+  }
   const { v } = draft;
   const validations: Record<string, unknown> =
     draft.type === 'number'
@@ -138,19 +176,29 @@ export const toRaw = (draft: DraftField): Record<string, unknown> => {
   };
 };
 
-/** ¿Tiene validaciones del tipo actual que se perderían al cambiarlo? */
-export const hasValidations = (draft: DraftField): boolean => {
-  const raw = toRaw(draft);
-  return raw.validations !== undefined;
-};
+/** ¿Tiene validaciones (u opciones) del tipo actual que se perderían al cambiarlo? */
+export const hasValidations = (draft: DraftField): boolean =>
+  draft.type === 'select' ? draft.options.length > 0 : toRaw(draft).validations !== undefined;
 
-/** Cambiar de tipo limpia las validaciones y el valor por defecto. */
-export const withType = (draft: DraftField, type: ElementFieldType): DraftField => ({
-  ...draft,
-  type,
-  value: '',
-  v: emptyValidations(),
-});
+/**
+ * Cambiar de tipo limpia las validaciones y el valor por defecto, salvo al
+ * pasar a selección: los valores permitidos se vuelven opciones y el tipo de
+ * antes queda como tipo del valor (así Fases se convierte con un cambio).
+ */
+export const withType = (draft: DraftField, type: ElementFieldType): DraftField => {
+  if (type === 'select' && draft.type !== 'select') {
+    const options = draft.v.group.map((value) => newOption(value, value));
+    return {
+      ...draft,
+      type,
+      valueType: draft.type,
+      options,
+      value: options.some((option) => option.value === draft.value.trim()) ? draft.value.trim() : '',
+      v: emptyValidations(),
+    };
+  }
+  return { ...draft, type, value: '', v: emptyValidations(), options: [] };
+};
 
 /**
  * Problemas por campo: `fields[2].validations.range` → índice 2, atributo

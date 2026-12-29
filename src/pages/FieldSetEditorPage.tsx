@@ -346,8 +346,15 @@ export const FieldSetEditorPage = () => {
                       </span>
                       <span className="flex items-center gap-1.5 text-xs text-gray-600">
                         <span className="truncate font-mono">{draft.key}</span>
-                        <span>· {draft.type === 'number' ? 'Número' : 'Texto'}</span>
-                        {draft.sapReference && <span>· SAP</span>}
+                        <span className="whitespace-nowrap">
+                          ·{' '}
+                          {draft.type === 'select'
+                            ? `Selección (${draft.options.length})`
+                            : draft.type === 'number'
+                              ? 'Número'
+                              : 'Texto'}
+                        </span>
+                        {draft.sapReference && <span className="whitespace-nowrap">· SAP</span>}
                         {hasProblems && <span className="text-red-600">· revisar</span>}
                       </span>
                     </button>

@@ -249,6 +249,65 @@ describe("FieldSetEditorPage", () => {
     expect(await screen.findByText("Fases debe ser uno de los siguientes valores 1,3.")).toBeTruthy();
   });
 
+  describe("selección", () => {
+    const toSelect = async () => {
+      renderAt("/fields/2");
+      await screen.findByDisplayValue("Transformador");
+      fireEvent.click(within(panel()).getByRole("combobox", { name: "Tipo" }));
+      fireEvent.click(screen.getByRole("option", { name: "Selección" }));
+    };
+
+    it("Fases pasa a selección: sus valores permitidos se vuelven opciones numéricas", async () => {
+      mocks.update.mockImplementation(async (_id: number, data: { fields: unknown[] }) => ({
+        ...TRAFO_FIELDS,
+        fields: data.fields,
+      }));
+      await toSelect();
+      expect(await screen.findByText(/Los valores permitidos pasaron a ser opciones/)).toBeTruthy();
+      expect((within(panel()).getByRole("combobox", { name: "Tipo del valor" }) as HTMLInputElement).value).toBe(
+        "Número",
+      );
+      fireEvent.change(within(panel()).getByLabelText("Etiqueta de 1"), { target: { value: "1 · Monofásico" } });
+      fireEvent.change(within(panel()).getByLabelText("Etiqueta de 3"), { target: { value: "3 · Trifásico" } });
+      expect(
+        within(screen.getByRole("region", { name: "Campos" })).getByText(/Selección \(2\)/),
+      ).toBeTruthy();
+      save();
+
+      await waitFor(() => expect(mocks.update).toHaveBeenCalled());
+      const rest: Record<string, unknown> = { ...REAL_FIELDS[0] };
+      delete rest.validations;
+      expect(mocks.update.mock.calls[0][1].fields[0]).toEqual({
+        ...rest,
+        type: "select",
+        valueType: "number",
+        options: [
+          { label: "1 · Monofásico", value: "1" },
+          { label: "3 · Trifásico", value: "3" },
+        ],
+      });
+    });
+
+    it("agrega y quita opciones; una sin valor no deja guardar", async () => {
+      await toSelect();
+      fireEvent.click(within(panel()).getByRole("button", { name: "Agregar opción" }));
+      expect(within(panel()).getAllByRole("listitem")).toHaveLength(3);
+      fireEvent.change(within(panel()).getByLabelText("Etiqueta de opción 3"), { target: { value: "Bifásico" } });
+      save();
+      expect(await within(panel()).findByText(/El valor es obligatorio/)).toBeTruthy();
+      expect(mocks.update).not.toHaveBeenCalled();
+      fireEvent.click(within(panel()).getByRole("button", { name: "Quitar Bifásico" }));
+      expect(within(panel()).getAllByRole("listitem")).toHaveLength(2);
+    });
+
+    it("la vista previa muestra un desplegable con las etiquetas", async () => {
+      await toSelect();
+      fireEvent.change(within(panel()).getByLabelText("Etiqueta de 3"), { target: { value: "3 · Trifásico" } });
+      fireEvent.click(screen.getByRole("combobox", { name: "Vista previa: Fases" }));
+      expect(screen.getByRole("option", { name: "3 · Trifásico" })).toBeTruthy();
+    });
+  });
+
   it("un conjunto que no existe muestra el error", async () => {
     mocks.get.mockRejectedValue({ response: { status: 404 } });
     renderAt("/fields/99");

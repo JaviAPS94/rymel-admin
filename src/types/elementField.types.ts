@@ -8,6 +8,8 @@ export type {
   ElementFieldType,
   FieldProblem,
   NumberValidations,
+  SelectOption,
+  SelectValueType,
   StringValidations,
 } from '@/utils/elementFieldRules';
 
