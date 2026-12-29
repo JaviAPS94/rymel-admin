@@ -20,6 +20,11 @@ export interface TechnicalField {
   source: TechnicalFieldSource;
   fieldKey: string | null;
   fixedValue: string | null;
+  /**
+   * Valor fijo provisional: se tomó de la guía mientras se define de dónde
+   * sale el dato (change `siesa-guia-v1-2`). Solo aplica a `FIXED`.
+   */
+  provisional: boolean;
 }
 
 export type TechnicalFieldInput = Omit<TechnicalField, 'id' | 'position'>;
