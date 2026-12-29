@@ -126,7 +126,11 @@ export const FieldPanel = ({ draft, onChange, problems }: FieldPanelProps) => {
             aria-label="Tipo"
           />
         </Field>
-        <Field label="Valor por defecto" error={error('value')} hint="Opcional">
+        <Field
+          label="Valor por defecto"
+          error={error('value')}
+          hint="Opcional. El cliente lo muestra ya cargado al crear un elemento"
+        >
           {isSelect ? (
             <Select
               options={draft.options

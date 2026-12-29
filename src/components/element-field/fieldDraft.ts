@@ -225,3 +225,12 @@ export const messageFor = (
     ?.filter((p) => p.attribute === attribute || p.attribute.startsWith(`${attribute}.`))
     .map((p) => p.message)
     .join(' ') || undefined;
+
+/** El valor por defecto como lo verá el cliente (la etiqueta en una selección), o `null`. */
+export const defaultLabel = (draft: DraftField): string | null => {
+  const value = draft.value.trim();
+  if (!value) return null;
+  if (draft.type !== 'select') return value;
+  const option = draft.options.find((candidate) => candidate.value.trim() === value);
+  return option?.label.trim() || value;
+};

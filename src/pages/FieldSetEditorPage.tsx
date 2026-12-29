@@ -25,6 +25,7 @@ import { Layout } from '@components/Layout';
 import { FieldPanel } from '@components/element-field/FieldPanel';
 import { FieldPreview } from '@components/element-field/FieldPreview';
 import {
+  defaultLabel,
   newDraft,
   problemsByField,
   toDraft,
@@ -357,6 +358,14 @@ export const FieldSetEditorPage = () => {
                         {draft.sapReference && <span className="whitespace-nowrap">· SAP</span>}
                         {hasProblems && <span className="text-red-600">· revisar</span>}
                       </span>
+                      {defaultLabel(draft) && (
+                        <span
+                          className="block truncate text-xs text-gray-500"
+                          title={`Por defecto: ${defaultLabel(draft)}`}
+                        >
+                          Por defecto: {defaultLabel(draft)}
+                        </span>
+                      )}
                     </button>
                     <IconButton
                       label={`Subir ${draft.label || draft.key}`}

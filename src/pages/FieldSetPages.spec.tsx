@@ -308,6 +308,22 @@ describe("FieldSetEditorPage", () => {
     });
   });
 
+  it("el valor por defecto se ve en la lista, con la etiqueta de la opción", async () => {
+    renderAt("/fields/2");
+    await screen.findByDisplayValue("Transformador");
+    fireEvent.click(within(panel()).getByRole("combobox", { name: "Tipo" }));
+    fireEvent.click(screen.getByRole("option", { name: "Selección" }));
+    fireEvent.change(within(panel()).getByLabelText("Etiqueta de 1"), { target: { value: "1 · Monofásico" } });
+    fireEvent.click(within(panel()).getByRole("combobox", { name: "Valor por defecto" }));
+    fireEvent.click(screen.getByRole("option", { name: "1 · Monofásico" }));
+    const list = screen.getByRole("region", { name: "Campos" });
+    expect(within(list).getByText("Por defecto: 1 · Monofásico")).toBeTruthy();
+
+    fireEvent.click(fieldButton("Potencia [kVA]"));
+    fireEvent.change(inputIn(panel(), "Valor por defecto"), { target: { value: "25" } });
+    expect(within(list).getByText("Por defecto: 25")).toBeTruthy();
+  });
+
   it("un conjunto que no existe muestra el error", async () => {
     mocks.get.mockRejectedValue({ response: { status: 404 } });
     renderAt("/fields/99");
