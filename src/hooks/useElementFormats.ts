@@ -6,11 +6,11 @@ import type { ElementFormatKind, UpdateElementFormatDraftDto } from '@/types/ele
 /** Prefijo de todas las consultas de los formatos (referencia SAP y descripción). */
 export const ELEMENT_FORMAT_KEY = ['element-format'] as const;
 
-export const useElementFormats = (typeId: number, kind: ElementFormatKind) =>
+export const useElementFormats = (typeId: number, kind: ElementFormatKind, enabled = true) =>
   useQuery({
     queryKey: [...ELEMENT_FORMAT_KEY, 'list', typeId, kind],
     queryFn: () => elementFormatService.list(typeId, kind),
-    enabled: Number.isFinite(typeId),
+    enabled: enabled && Number.isFinite(typeId),
   });
 
 export const useElementFormatFieldKeys = (typeId: number) =>

@@ -5,10 +5,11 @@ import type { CriterionPlanInput } from '@/types/siesaCriteria.types';
 
 const KEY = (typeId: number) => ['siesa-criteria', typeId] as const;
 
-export const useCriterionPlans = (typeId: number) =>
+export const useCriterionPlans = (typeId: number, enabled = true) =>
   useQuery({
     queryKey: [...KEY(typeId), 'plans'],
     queryFn: () => siesaCriteriaService.list(typeId),
+    enabled,
   });
 
 export const useTypeFields = (typeId: number) =>

@@ -5,13 +5,20 @@
  */
 
 /**
- * Códigos de Siesa del tipo, para matricular sus productos (plano General del
- * producto terminado). `null` = sin asignar.
+ * Códigos y valores fijos de Siesa del tipo, para matricular sus productos
+ * (planos General, Parámetros y Descripciones técnicas; change
+ * `siesa-fixed-values`). `null` = sin asignar: en los opcionales, la API pone
+ * su valor.
  */
 export interface SiesaCodes {
   siesaInventoryType: string | null;
   siesaInventoryUnit: string | null;
   siesaSerialConfig: string | null;
+  siesaOrderUnit: string | null;
+  siesaTaxGroup: string | null;
+  siesaWarehouse: string | null;
+  siesaSalesUnit: string | null;
+  siesaDescriptionCode: string | null;
 }
 
 export interface ProductTypeAdminItem extends SiesaCodes {

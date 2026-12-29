@@ -17,14 +17,20 @@ export const productType = (
   siesaInventoryType: null,
   siesaInventoryUnit: null,
   siesaSerialConfig: null,
+  siesaOrderUnit: null,
+  siesaTaxGroup: null,
+  siesaWarehouse: null,
+  siesaSalesUnit: null,
+  siesaDescriptionCode: null,
 });
 
-/** Transformador con los códigos de Siesa de la migración (INV1430, UND, 1). */
+/** Transformador con los códigos de Siesa de las migraciones (INV1430, UND, 1 y bodega RCAL). */
 export const TRAFO: ProductTypeAdminItem = {
   ...productType(1002, "Transformador", "TRAFO", 6),
   siesaInventoryType: "INV1430",
   siesaInventoryUnit: "UND",
   siesaSerialConfig: "1",
+  siesaWarehouse: "RCAL",
 };
 export const REACTOR = productType(2000, "Reactor", "RE", 1);
 

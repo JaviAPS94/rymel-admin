@@ -25,6 +25,7 @@ import { Layout } from '@components/Layout';
 import { FieldPanel } from '@components/element-field/FieldPanel';
 import { FieldPreview } from '@components/element-field/FieldPreview';
 import {
+  defaultLabel,
   newDraft,
   problemsByField,
   toDraft,
@@ -346,10 +347,25 @@ export const FieldSetEditorPage = () => {
                       </span>
                       <span className="flex items-center gap-1.5 text-xs text-gray-600">
                         <span className="truncate font-mono">{draft.key}</span>
-                        <span>· {draft.type === 'number' ? 'Número' : 'Texto'}</span>
-                        {draft.sapReference && <span>· SAP</span>}
+                        <span className="whitespace-nowrap">
+                          ·{' '}
+                          {draft.type === 'select'
+                            ? `Selección (${draft.options.length})`
+                            : draft.type === 'number'
+                              ? 'Número'
+                              : 'Texto'}
+                        </span>
+                        {draft.sapReference && <span className="whitespace-nowrap">· SAP</span>}
                         {hasProblems && <span className="text-red-600">· revisar</span>}
                       </span>
+                      {defaultLabel(draft) && (
+                        <span
+                          className="block truncate text-xs text-gray-500"
+                          title={`Por defecto: ${defaultLabel(draft)}`}
+                        >
+                          Por defecto: {defaultLabel(draft)}
+                        </span>
+                      )}
                     </button>
                     <IconButton
                       label={`Subir ${draft.label || draft.key}`}

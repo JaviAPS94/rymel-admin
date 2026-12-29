@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, Field, Input } from '@rymel/ui';
+import { Card, Field, Input, Select } from '@rymel/ui';
 import type { ElementFieldDefinition } from '@/types/elementField.types';
 import { previewMessage } from '@/utils/elementFieldPreview';
 import { toRaw, type DraftField } from './fieldDraft';
@@ -36,15 +36,34 @@ export const FieldPreview = ({ drafts }: { drafts: DraftField[] }) => {
                 hint={draft.descriptionInfo || undefined}
                 error={message || undefined}
               >
-                <Input
-                  value={value}
-                  inputMode={draft.type === 'number' ? 'decimal' : undefined}
-                  invalid={!!message}
-                  aria-label={`Vista previa: ${draft.label || draft.key}`}
-                  onChange={(event) =>
-                    setTyped((current) => ({ ...current, [draft.uid]: event.target.value }))
-                  }
-                />
+                {draft.type === 'select' ? (
+                  <Select
+                    options={draft.options
+                      .filter((option) => option.value.trim())
+                      .map((option) => ({
+                        label: option.label || option.value,
+                        value: option.value.trim(),
+                      }))}
+                    value={value || null}
+                    onChange={(chosen) =>
+                      setTyped((current) => ({ ...current, [draft.uid]: chosen ?? '' }))
+                    }
+                    placeholder="Elige una opción"
+                    searchable={false}
+                    invalid={!!message}
+                    aria-label={`Vista previa: ${draft.label || draft.key}`}
+                  />
+                ) : (
+                  <Input
+                    value={value}
+                    inputMode={draft.type === 'number' ? 'decimal' : undefined}
+                    invalid={!!message}
+                    aria-label={`Vista previa: ${draft.label || draft.key}`}
+                    onChange={(event) =>
+                      setTyped((current) => ({ ...current, [draft.uid]: event.target.value }))
+                    }
+                  />
+                )}
               </Field>
             );
           })}

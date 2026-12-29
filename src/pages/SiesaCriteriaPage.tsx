@@ -18,6 +18,7 @@ import {
   SectionCard,
   TableCard,
 } from '@rymel/ui';
+import { typeSectionHref } from '@/utils/typeSections';
 import { Layout } from '@components/Layout';
 import { Modal } from '@components/ui/Modal';
 import { Button } from '@components/ui/Button';
@@ -53,7 +54,7 @@ export const SiesaCriteriaPage = () => {
   const [deleting, setDeleting] = useState<CriterionPlan | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const back = { label: type?.name ?? 'Tipo', href: `/types/${typeId}` };
+  const back = { label: type?.name ?? 'Tipo', href: typeSectionHref(typeId, 'siesa') };
   const labelOf = (key: string) => fields.find((field) => field.key === key)?.label ?? key;
   const selected = plans.find((plan) => plan.id === selectedId && plan.source !== 'FIXED');
 

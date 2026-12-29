@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card, Checkbox, Field, Input, Notice, Select } from '@rymel/ui';
 import type { ElementFieldType } from '@/types/elementField.types';
 import { AllowedValuesInput } from './AllowedValuesInput';
+import { OptionsEditor } from './OptionsEditor';
 import { hasValidations, messageFor, withType, type DraftField, type DraftValidations } from './fieldDraft';
 
 interface FieldPanelProps {
@@ -14,7 +15,14 @@ interface FieldPanelProps {
 const TYPE_OPTIONS: { label: string; value: ElementFieldType }[] = [
   { label: 'Número', value: 'number' },
   { label: 'Texto', value: 'string' },
+  { label: 'Selección', value: 'select' },
 ];
+
+const TYPE_NAME: Record<ElementFieldType, string> = {
+  number: 'número',
+  string: 'texto',
+  select: 'selección',
+};
 
 /** Prueba del patrón en vivo, como lo evalúa el cliente. */
 const PatternTester = ({ pattern }: { pattern: string }) => {
@@ -55,15 +63,31 @@ export const FieldPanel = ({ draft, onChange, problems }: FieldPanelProps) => {
   const setV = (changes: Partial<DraftValidations>) =>
     onChange({ ...draft, v: { ...draft.v, ...changes } });
   const isNumber = draft.type === 'number';
+  const isSelect = draft.type === 'select';
   const general = problems?.filter((p) => p.attribute === '' || p.attribute === 'validations');
+  const exactError = (attribute: string) =>
+    problems
+      ?.filter((p) => p.attribute === attribute)
+      .map((p) => p.message)
+      .join(' ') || undefined;
 
   const changeType = (type: ElementFieldType | undefined) => {
     if (!type || type === draft.type) return;
-    setTypeNotice(
-      hasValidations(draft) || draft.value
-        ? `Se quitaron las validaciones y el valor por defecto de ${isNumber ? 'número' : 'texto'}.`
-        : null,
-    );
+    if (type === 'select') {
+      setTypeNotice(
+        draft.v.group.length
+          ? 'Los valores permitidos pasaron a ser opciones: escribe lo que verá el usuario en cada una.'
+          : hasValidations(draft)
+            ? `Se quitaron las validaciones de ${TYPE_NAME[draft.type]}: una selección solo acepta sus opciones.`
+            : null,
+      );
+    } else {
+      setTypeNotice(
+        hasValidations(draft) || draft.value
+          ? `Se quitaron ${isSelect ? 'las opciones' : 'las validaciones'} y el valor por defecto de ${TYPE_NAME[draft.type]}.`
+          : null,
+      );
+    }
     onChange(withType(draft, type));
   };
 
@@ -102,13 +126,31 @@ export const FieldPanel = ({ draft, onChange, problems }: FieldPanelProps) => {
             aria-label="Tipo"
           />
         </Field>
-        <Field label="Valor por defecto" error={error('value')} hint="Opcional">
-          <Input
-            value={draft.value}
-            inputMode={isNumber ? 'decimal' : undefined}
-            invalid={!!error('value')}
-            onChange={(event) => onChange({ ...draft, value: event.target.value })}
-          />
+        <Field
+          label="Valor por defecto"
+          error={error('value')}
+          hint="Opcional. El cliente lo muestra ya cargado al crear un elemento"
+        >
+          {isSelect ? (
+            <Select
+              options={draft.options
+                .filter((option) => option.value.trim())
+                .map((option) => ({ label: option.label || option.value, value: option.value.trim() }))}
+              value={draft.value || null}
+              onChange={(value) => onChange({ ...draft, value: value ?? '' })}
+              placeholder="Sin valor por defecto"
+              searchable={false}
+              invalid={!!error('value')}
+              aria-label="Valor por defecto"
+            />
+          ) : (
+            <Input
+              value={draft.value}
+              inputMode={isNumber ? 'decimal' : undefined}
+              invalid={!!error('value')}
+              onChange={(event) => onChange({ ...draft, value: event.target.value })}
+            />
+          )}
         </Field>
       </div>
 
@@ -133,6 +175,9 @@ export const FieldPanel = ({ draft, onChange, problems }: FieldPanelProps) => {
         </Notice>
       )}
 
+      {isSelect ? (
+        <OptionsEditor draft={draft} onChange={onChange} errorAt={exactError} />
+      ) : (
       <fieldset className="space-y-4 rounded-2xl border border-gray-200 p-4">
         <legend className="px-1 text-sm font-semibold text-gray-900">
           Validaciones de {isNumber ? 'número' : 'texto'}
@@ -237,6 +282,7 @@ export const FieldPanel = ({ draft, onChange, problems }: FieldPanelProps) => {
           />
         </Field>
       </fieldset>
+      )}
 
       {general && general.length > 0 && (
         <Notice tone="danger">{general.map((p) => p.message).join(' ')}</Notice>
