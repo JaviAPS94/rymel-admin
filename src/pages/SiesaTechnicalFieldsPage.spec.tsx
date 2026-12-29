@@ -29,7 +29,7 @@ vi.mock("@components/Layout", () => ({
 import { SiesaTechnicalFieldsPage } from "./SiesaTechnicalFieldsPage";
 
 const field = (id: number, name: string, siesaField: string, extra: object = {}) => ({
-  id, position: id - 1, name, siesaField, required: true, source: "FIXED", fieldKey: null, fixedValue: "VEGETAL", ...extra,
+  id, position: id - 1, name, siesaField, required: true, source: "FIXED", fieldKey: null, fixedValue: "VEGETAL", provisional: false, ...extra,
 });
 const LIQUID = field(1, "Líquido aislante", "Liquido aislante");
 const PHASES = field(2, "Fases", "Fases", { source: "SAP_SEGMENT", fieldKey: "phases", fixedValue: null });
@@ -84,9 +84,24 @@ describe("SiesaTechnicalFieldsPage", () => {
     await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
     expect(mocks.replace.mock.calls[0][0]).toBe(1002);
     expect(mocks.replace.mock.calls[0][1]).toEqual([
-      { name: "Fases", siesaField: "Fases", required: true, source: "SAP_SEGMENT", fieldKey: "phases", fixedValue: null },
-      { name: "Líquido aislante", siesaField: "liquido_aislante", required: true, source: "FIXED", fieldKey: null, fixedValue: "VEGETAL" },
+      { name: "Fases", siesaField: "Fases", required: true, source: "SAP_SEGMENT", fieldKey: "phases", fixedValue: null, provisional: false },
+      { name: "Líquido aislante", siesaField: "liquido_aislante", required: true, source: "FIXED", fieldKey: null, fixedValue: "VEGETAL", provisional: false },
     ]);
+  });
+
+  it("marca un valor fijo como provisional y lo guarda (guía v1.2)", async () => {
+    renderPage();
+    await screen.findByLabelText("Valor fijo de Líquido aislante");
+    const box = (await screen.findByRole("checkbox", { name: /Provisional Líquido aislante/ })) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    // Solo los valores fijos tienen el casillero.
+    expect(screen.queryByRole("checkbox", { name: /Provisional Fases/ })).toBeNull();
+    fireEvent.click(box);
+    fireEvent.click(saveBar());
+
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalled());
+    expect(mocks.replace.mock.calls[0][1][0]).toMatchObject({ siesaField: "Liquido aislante", provisional: true });
+    expect(mocks.replace.mock.calls[0][1][1]).toMatchObject({ siesaField: "Fases", provisional: false });
   });
 
   it("no envía un campo nuevo incompleto ni un alias repetido: marca la fila", async () => {

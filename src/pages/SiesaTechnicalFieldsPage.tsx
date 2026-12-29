@@ -60,6 +60,7 @@ const fromField = (field: TechnicalField | TechnicalFieldInput): DraftRow => ({
   source: field.source,
   fieldKey: field.fieldKey,
   fixedValue: field.fixedValue,
+  provisional: field.provisional === true,
 });
 
 /** Lo que se envía: solo el dato que corresponde al origen. */
@@ -70,6 +71,7 @@ const toInput = (row: DraftRow): TechnicalFieldInput => ({
   source: row.source,
   fieldKey: needsField(row.source) ? row.fieldKey : null,
   fixedValue: row.source === 'FIXED' ? (row.fixedValue ?? '').trim() : null,
+  provisional: row.source === 'FIXED' && row.provisional,
 });
 
 const snapshot = (rows: DraftRow[]) => JSON.stringify(rows.map(toInput));
@@ -220,6 +222,7 @@ export const SiesaTechnicalFieldsPage = () => {
         source: 'FIXED',
         fieldKey: null,
         fixedValue: '',
+        provisional: false,
       }),
     ]);
     setProblems([]);
@@ -401,7 +404,9 @@ export const SiesaTechnicalFieldsPage = () => {
             <div>
               <h2 className="text-base font-semibold text-gray-900">Campos</h2>
               <p className="text-sm text-gray-600">
-                Se envían a Siesa en este orden, todos en una sola solicitud.
+                Se envían a Siesa en este orden, todos en una sola solicitud. Marca como{' '}
+                <span className="font-medium">provisional</span> un valor fijo tomado de la guía mientras se
+                define de dónde sale: en el diseño se advierte antes de matricular.
               </p>
             </div>
             <div className="flex flex-wrap items-end gap-2">
@@ -532,13 +537,26 @@ export const SiesaTechnicalFieldsPage = () => {
                               clearable={false}
                             />
                           ) : row.source === 'FIXED' ? (
-                            <Input
-                              value={row.fixedValue ?? ''}
-                              maxLength={60}
-                              invalid={!!valueError}
-                              aria-label={`Valor fijo de ${label}`}
-                              onChange={(event) => edit(row.uid, { fixedValue: event.target.value })}
-                            />
+                            <div className="space-y-1.5">
+                              <Input
+                                value={row.fixedValue ?? ''}
+                                maxLength={60}
+                                invalid={!!valueError}
+                                aria-label={`Valor fijo de ${label}`}
+                                onChange={(event) => edit(row.uid, { fixedValue: event.target.value })}
+                              />
+                              <Checkbox
+                                label={
+                                  <span className="text-xs text-gray-600">
+                                    Provisional <span className="sr-only">{label}</span>
+                                  </span>
+                                }
+                                // La tabla estira los inputs a todo el ancho; la casilla conserva su tamaño.
+                                style={{ width: '1.25rem' }}
+                                checked={row.provisional}
+                                onCheckedChange={(checked) => edit(row.uid, { provisional: checked })}
+                              />
+                            </div>
                           ) : (
                             <span className="text-sm text-gray-500">
                               {row.source === 'SUBTYPE_CODE'
